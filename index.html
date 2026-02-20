@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Permit Tracker — Product Development Dashboard</title>
+<style>
+  :root {
+    --teal-50: #f0fdfa; --teal-100: #ccfbf1; --teal-200: #99f6e4;
+    --teal-500: #14b8a6; --teal-600: #0d9488; --teal-700: #0f766e; --teal-800: #115e59;
+    --slate-50: #f8fafc; --slate-100: #f1f5f9; --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1; --slate-400: #94a3b8; --slate-500: #64748b;
+    --slate-600: #475569; --slate-700: #334155; --slate-800: #1e293b; --slate-900: #0f172a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--slate-50); color: var(--slate-800); min-height: 100vh; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--teal-800) 0%, var(--teal-600) 100%);
+    color: white; padding: 48px 32px; text-align: center;
+  }
+  .hero h1 { font-size: 2.25rem; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+  .hero p { font-size: 1.1rem; opacity: 0.85; max-width: 600px; margin: 0 auto; }
+  .hero .badge { display: inline-block; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); border-radius: 20px; padding: 4px 14px; font-size: 0.8rem; margin-top: 16px; }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 24px 64px; }
+
+  .phase-label {
+    display: inline-block; font-size: 0.7rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 1px; padding: 3px 10px; border-radius: 4px; margin-bottom: 16px;
+  }
+  .phase-discovery { background: #dbeafe; color: #1e40af; }
+  .phase-design { background: #fce7f3; color: #9d174d; }
+  .phase-engineering { background: #d1fae5; color: #065f46; }
+
+  .section-title { font-size: 1.35rem; font-weight: 700; color: var(--slate-800); margin-bottom: 20px; }
+
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-bottom: 40px; }
+
+  .card {
+    background: white; border: 1px solid var(--slate-200); border-radius: 12px;
+    padding: 24px; text-decoration: none; color: inherit;
+    transition: all 0.2s ease; position: relative; overflow: hidden;
+  }
+  .card:hover { border-color: var(--teal-500); box-shadow: 0 4px 20px rgba(13,148,136,0.12); transform: translateY(-2px); }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--teal-600); opacity: 0; transition: opacity 0.2s;
+  }
+  .card:hover::before { opacity: 1; }
+
+  .card-number {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: 8px; font-size: 0.85rem; font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .num-spec { background: #dbeafe; color: #1e40af; }
+  .num-design { background: #fce7f3; color: #9d174d; }
+  .num-eng { background: #d1fae5; color: #065f46; }
+
+  .card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+  .card p { font-size: 0.85rem; color: var(--slate-500); line-height: 1.5; }
+  .card .meta { display: flex; gap: 12px; margin-top: 12px; font-size: 0.75rem; color: var(--slate-400); }
+  .card .meta span { display: flex; align-items: center; gap: 4px; }
+
+  .stats-bar {
+    display: flex; gap: 24px; justify-content: center; flex-wrap: wrap;
+    margin-top: 20px;
+  }
+  .stat { text-align: center; }
+  .stat-value { font-size: 1.5rem; font-weight: 700; color: white; }
+  .stat-label { font-size: 0.75rem; opacity: 0.7; margin-top: 2px; }
+
+  .footer {
+    text-align: center; padding: 24px; color: var(--slate-400); font-size: 0.8rem;
+    border-top: 1px solid var(--slate-200); margin-top: 24px;
+  }
+
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 1.5rem; }
+    .card-grid { grid-template-columns: 1fr; }
+    .stats-bar { gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Permit Tracker</h1>
+  <p>Product Development Package — True Legacy Homes</p>
+  <div class="badge">Complete Deliverables Suite</div>
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-value">6</div><div class="stat-label">Deliverables</div></div>
+    <div class="stat"><div class="stat-value">13</div><div class="stat-label">Sections</div></div>
+    <div class="stat"><div class="stat-value">34</div><div class="stat-label">Screens</div></div>
+    <div class="stat"><div class="stat-value">11</div><div class="stat-label">Feature Areas</div></div>
+    <div class="stat"><div class="stat-value">3</div><div class="stat-label">Phases</div></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- DISCOVERY & SPECIFICATION -->
+  <span class="phase-label phase-discovery">Phase 1 — Discovery & Specification</span>
+  <div class="section-title">Product Specification</div>
+  <div class="card-grid">
+    <a class="card" href="1_Product_Spec.html">
+      <div class="card-number num-spec">1</div>
+      <h3>Product Spec</h3>
+      <p>Problem statement, user types, goals, non-goals, user stories across 11 feature areas, and 3-phase roadmap.</p>
+      <div class="meta">
+        <span>Sections 1–6</span>
+        <span>11 Feature Areas</span>
+        <span>48 User Stories</span>
+      </div>
+    </a>
+    <a class="card" href="2_User_Flows.html">
+      <div class="card-number num-spec">2</div>
+      <h3>User Flows</h3>
+      <p>8 complete user flows covering all user types — from data import through executive reporting.</p>
+      <div class="meta">
+        <span>8 Flows</span>
+        <span>4 User Types</span>
+        <span>MECE Verified</span>
+      </div>
+    </a>
+    <a class="card" href="2b_Information_Architecture.html">
+      <div class="card-number num-spec">3</div>
+      <h3>Information Architecture</h3>
+      <p>Desktop and mobile sitemaps, 34-screen inventory, shared components, and role-based access matrix.</p>
+      <div class="meta">
+        <span>27 Desktop Screens</span>
+        <span>7 Mobile Screens</span>
+        <span>11 Components</span>
+      </div>
+    </a>
+  </div>
+
+  <!-- DESIGN -->
+  <span class="phase-label phase-design">Phase 2 — Design</span>
+  <div class="section-title">Design System & Prototype</div>
+  <div class="card-grid">
+    <a class="card" href="3_Wireframes_Prototype.html">
+      <div class="card-number num-design">4</div>
+      <h3>Interactive Prototype</h3>
+      <p>Full clickable wireframe prototype with 34 screens, role switcher, and desktop/mobile interface toggle.</p>
+      <div class="meta">
+        <span>34 Screens</span>
+        <span>Clickable Nav</span>
+        <span>Desktop + Mobile</span>
+      </div>
+    </a>
+    <a class="card" href="4_Visual_Design_Guide.html">
+      <div class="card-number num-design">5</div>
+      <h3>Visual Design Guide</h3>
+      <p>Complete design system — color palette, typography, component library, spacing, iconography, and guidelines.</p>
+      <div class="meta">
+        <span>8 Sections</span>
+        <span>Teal Brand</span>
+        <span>Component Library</span>
+      </div>
+    </a>
+  </div>
+
+  <!-- ENGINEERING -->
+  <span class="phase-label phase-engineering">Phase 3 — Engineering Prep</span>
+  <div class="section-title">Technical Architecture</div>
+  <div class="card-grid">
+    <a class="card" href="5_Technical_Architecture.html">
+      <div class="card-number num-eng">6</div>
+      <h3>Technical Architecture</h3>
+      <p>System overview, tech stack, database schema, API design, integrations, infrastructure, and security plan.</p>
+      <div class="meta">
+        <span>7 Sections</span>
+        <span>7 DB Tables</span>
+        <span>40+ Endpoints</span>
+      </div>
+    </a>
+  </div>
+
+</div>
+
+<div class="footer">
+  True Legacy Homes — Permit Tracker Product Development Package &bull; February 2026
+</div>
+
+</body>
+</html>

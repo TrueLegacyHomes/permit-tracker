@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Permit Tracker — Technical Architecture</title>
+<style>
+:root{--teal:#0d9488;--teal-dark:#0f766e;--teal-light:#14b8a6;--teal-50:#f0fdfa;--teal-100:#ccfbf1;--g50:#f9fafb;--g100:#f3f4f6;--g200:#e5e7eb;--g300:#d1d5db;--g400:#9ca3af;--g500:#6b7280;--g600:#4b5563;--g700:#374151;--g800:#1f2937;--g900:#111827;--red:#ef4444;--green:#22c55e;--blue:#3b82f6;--yellow:#eab308;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--g50);color:var(--g800);}
+
+.top-bar{background:var(--g900);color:#fff;padding:16px 32px;position:sticky;top:0;z-index:100;}
+.top-bar h1{font-size:18px;font-weight:700;color:var(--teal-light);}
+.top-bar .sub{font-size:12px;color:var(--g400);margin-top:2px;}
+
+.tabs{display:flex;background:#fff;border-bottom:2px solid var(--g200);padding:0 32px;position:sticky;top:52px;z-index:99;}
+.tab{padding:12px 20px;font-size:13px;color:var(--g500);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;}
+.tab:hover{color:var(--g700);}
+.tab.active{color:var(--teal);border-bottom-color:var(--teal);font-weight:600;}
+
+.container{max-width:1100px;margin:0 auto;padding:32px;}
+.section{display:none;}
+.section.active{display:block;}
+
+h2{font-size:20px;font-weight:700;margin-bottom:16px;color:var(--g900);}
+h3{font-size:16px;font-weight:600;margin:24px 0 12px;color:var(--g800);}
+h4{font-size:14px;font-weight:600;margin:16px 0 8px;color:var(--g700);}
+p{font-size:14px;line-height:1.6;color:var(--g600);margin-bottom:12px;}
+
+.card{background:#fff;border:1px solid var(--g200);border-radius:8px;padding:20px;margin-bottom:16px;}
+
+table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:13px;}
+th{text-align:left;padding:8px 10px;background:var(--g50);border-bottom:2px solid var(--g200);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--g500);}
+td{padding:8px 10px;border-bottom:1px solid var(--g100);vertical-align:top;}
+tr:hover{background:var(--g50);}
+code{background:var(--g100);padding:1px 5px;border-radius:3px;font-size:12px;color:var(--teal-dark);}
+pre{background:var(--g900);color:var(--teal-light);padding:16px;border-radius:8px;font-size:12px;overflow-x:auto;margin-bottom:16px;line-height:1.5;}
+
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;}
+.p1{background:var(--teal-100);color:var(--teal-dark);}
+.p2{background:#ddd6fe;color:#6d28d9;}
+.p3{background:#fce7f3;color:#be185d;}
+
+.collapsible{cursor:pointer;user-select:none;}
+.collapsible::before{content:'▸ ';color:var(--g400);}
+.collapsible.open::before{content:'▾ ';}
+.collapse-body{display:none;margin-top:8px;}
+.collapse-body.open{display:block;}
+
+.arch-diagram{background:var(--g900);border-radius:12px;padding:24px;color:#fff;font-family:monospace;font-size:12px;line-height:1.8;margin-bottom:16px;overflow-x:auto;white-space:pre;}
+
+.decision{background:var(--teal-50);border:1px solid var(--teal-100);border-radius:8px;padding:16px;margin-bottom:12px;}
+.decision strong{color:var(--teal-dark);}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <h1>Permit Tracker — Technical Architecture</h1>
+  <div class="sub">True Legacy Homes · All Phases · v1.0</div>
+</div>
+
+<div class="tabs" id="tab-bar">
+  <div class="tab active" onclick="showSection(0,this)">System Overview</div>
+  <div class="tab" onclick="showSection(1,this)">Tech Stack</div>
+  <div class="tab" onclick="showSection(2,this)">Database Schema</div>
+  <div class="tab" onclick="showSection(3,this)">API Design</div>
+  <div class="tab" onclick="showSection(4,this)">Integrations</div>
+  <div class="tab" onclick="showSection(5,this)">Infrastructure</div>
+  <div class="tab" onclick="showSection(6,this)">Security</div>
+</div>
+
+<div class="container">
+
+<!-- ==================== SYSTEM OVERVIEW ==================== -->
+<div class="section active">
+<h2>System Overview</h2>
+
+<div class="arch-diagram">
+┌─────────────────────────────────────────────────────────────────┐
+│                        PERMIT TRACKER                           │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐       │
+│  │ Desktop  │  │  Mobile  │  │  Cron    │  │  API     │       │
+│  │ Web App  │  │  Web App │  │ Scheduler│  │ Ingestion│ (P2)  │
+│  └────┬─────┘  └────┬─────┘  └────┬─────┘  └────┬─────┘       │
+│       │              │              │              │             │
+│  ─────┴──────────────┴──────────────┴──────────────┴─────────   │
+│                       REST API (Express.js)                     │
+│  ────────────────────────────────────────────────────────────   │
+│       │              │              │              │             │
+│  ┌────┴─────┐  ┌────┴─────┐  ┌────┴─────┐  ┌────┴─────┐      │
+│  │PostgreSQL│  │  Redis   │  │  S3/Blob │  │  Queue   │      │
+│  │ Database │  │  Cache   │  │  Storage │  │ (Bull)   │      │
+│  └──────────┘  └──────────┘  └──────────┘  └──────────┘      │
+│       │                                          │             │
+│  ─────┴──────────────────────────────────────────┴─────────   │
+│                      Agent Workers                             │
+│  ────────────────────────────────────────────────────────────  │
+│       │                              │                         │
+│  ┌────┴─────────┐          ┌────────┴────────┐                │
+│  │ Permit Check │          │ Violation Report │                │
+│  │   Agents     │          │    Agents        │                │
+│  │ (Playwright) │          │ (Playwright/SMTP)│                │
+│  └──────┬───────┘          └───────┬──────────┘                │
+│         │                          │                           │
+│  ───────┴──────────────────────────┴───────────────────────    │
+│              External City Systems                             │
+│  ──────────────────────────────────────────────────────────    │
+│  ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐     │
+│  │  LA    │ │Santa   │ │Anaheim │ │Long    │ │ Irvine │ ... │
+│  │Permits │ │Ana     │ │Permits │ │Beach   │ │Permits │     │
+│  └────────┘ └────────┘ └────────┘ └────────┘ └────────┘     │
+└─────────────────────────────────────────────────────────────────┘</div>
+
+<h3>Key Architecture Decisions</h3>
+<div class="decision"><strong>Monolith first:</strong> Start as a well-structured monolith with clear module boundaries. The team is small and moving fast — microservices add unnecessary complexity at this stage. Extract services later if needed.</div>
+<div class="decision"><strong>Browser automation for agents:</strong> City permit systems are web-based with no APIs. Playwright (headless browser) is the right tool — it handles JavaScript-rendered pages, form submissions, and is more reliable than HTTP scraping for dynamic sites.</div>
+<div class="decision"><strong>Job queue for agents:</strong> Bull (Redis-backed) handles permit checks and violation reports as background jobs. This provides retry logic, rate limiting per city, failure handling, and horizontal scaling when needed.</div>
+<div class="decision"><strong>Separate mobile experience:</strong> Field agents need a purpose-built mobile web app — not a responsive desktop app. This keeps the mobile interface fast and focused. Same API backend serves both interfaces.</div>
+
+<h3>Scope Boundaries</h3>
+<p>The system does NOT include: a public-facing website, payment processing, user-generated content moderation, real-time chat, or IoT/sensor integration. It is a pipeline-driven internal tool with browser automation agents.</p>
+</div>
+
+<!-- ==================== TECH STACK ==================== -->
+<div class="section">
+<h2>Tech Stack</h2>
+
+<div class="card">
+<h3>Frontend</h3>
+<table>
+<tr><th>Layer</th><th>Technology</th><th>Rationale</th></tr>
+<tr><td>Desktop UI</td><td><code>Next.js 14 (App Router)</code></td><td>Full-stack React framework. Server components for data-heavy pages (pipeline, dashboards). Client components for interactive elements (maps, forms).</td></tr>
+<tr><td>Mobile UI</td><td><code>Next.js 14 (PWA)</code></td><td>Same codebase, separate layout. Progressive Web App for install-to-homescreen, offline photo queuing, push notifications.</td></tr>
+<tr><td>Styling</td><td><code>Tailwind CSS</code></td><td>Utility-first, matches our design system tokens exactly. No custom CSS files to maintain.</td></tr>
+<tr><td>Maps</td><td><code>Mapbox GL JS</code></td><td>Better free tier than Google Maps for internal tools. Supports clustering, routing, custom markers.</td></tr>
+<tr><td>Charts</td><td><code>Recharts</code></td><td>React-native charting library. Lightweight, composable, handles our dashboard needs.</td></tr>
+<tr><td>Tables</td><td><code>TanStack Table</code></td><td>Headless table library. Sorting, filtering, pagination out of the box.</td></tr>
+<tr><td>Forms</td><td><code>React Hook Form + Zod</code></td><td>Performant form handling with type-safe validation.</td></tr>
+<tr><td>State</td><td><code>TanStack Query</code></td><td>Server state management. Caching, refetching, optimistic updates for pipeline data.</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>Backend</h3>
+<table>
+<tr><th>Layer</th><th>Technology</th><th>Rationale</th></tr>
+<tr><td>API Server</td><td><code>Next.js API Routes</code></td><td>Co-located with frontend. Route handlers for REST endpoints. Middleware for auth.</td></tr>
+<tr><td>ORM</td><td><code>Prisma</code></td><td>Type-safe database access. Auto-generated client from schema. Migration management built-in.</td></tr>
+<tr><td>Database</td><td><code>PostgreSQL 16</code></td><td>Robust relational DB. JSONB for flexible city agent configs. Full-text search for audit trail. PostGIS for geographic queries (Phase 2).</td></tr>
+<tr><td>Cache</td><td><code>Redis</code></td><td>Session store, job queue backend (Bull), caching layer for dashboard stats.</td></tr>
+<tr><td>Job Queue</td><td><code>BullMQ</code></td><td>Redis-backed job queue. Handles permit checks, violation reports, data imports as background workers. Built-in retry, rate limiting, priority queues.</td></tr>
+<tr><td>File Storage</td><td><code>S3 (or Cloudflare R2)</code></td><td>Field verification photos, imported Excel files, generated PDF reports.</td></tr>
+<tr><td>Email</td><td><code>Resend</code></td><td>Transactional email for violation reports (email-based cities) and system notifications. Simple API, good deliverability.</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>Agent Layer</h3>
+<table>
+<tr><th>Layer</th><th>Technology</th><th>Rationale</th></tr>
+<tr><td>Browser Automation</td><td><code>Playwright</code></td><td>Headless Chromium. Handles SPA sites, JavaScript rendering, form fills, file uploads. More reliable than Puppeteer for complex interactions.</td></tr>
+<tr><td>Agent Framework</td><td><code>Custom (TypeScript)</code></td><td>Each city agent is a configurable class that implements a standard interface (checkPermit, reportViolation). Config-driven, not code-driven.</td></tr>
+<tr><td>Anti-Detection</td><td><code>playwright-stealth</code></td><td>Avoids bot detection on city sites. Randomized timings, realistic browser fingerprints.</td></tr>
+<tr><td>LLM Integration</td><td><code>Claude API (optional)</code></td><td>For self-healing agents: when a city portal changes layout, Claude can analyze the new page structure and suggest updated selectors. Phase 2 enhancement.</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>Infrastructure</h3>
+<table>
+<tr><th>Layer</th><th>Technology</th><th>Rationale</th></tr>
+<tr><td>Hosting</td><td><code>Railway or Render</code></td><td>Simple deployment for internal tools. Docker-based, auto-scaling, managed PostgreSQL and Redis add-ons.</td></tr>
+<tr><td>CI/CD</td><td><code>GitHub Actions</code></td><td>Automated testing, linting, deployment on push to main.</td></tr>
+<tr><td>Monitoring</td><td><code>Sentry + Axiom</code></td><td>Error tracking (Sentry) and log aggregation (Axiom). Critical for agent failure debugging.</td></tr>
+<tr><td>Auth</td><td><code>NextAuth.js</code></td><td>Email/password auth for internal users. Role-based access control built on top.</td></tr>
+</table>
+</div>
+</div>
+
+<!-- ==================== DATABASE SCHEMA ==================== -->
+<div class="section">
+<h2>Database Schema</h2>
+
+<div class="card">
+<h3 class="collapsible" onclick="toggleCollapse(this)">users</h3>
+<div class="collapse-body">
+<table>
+<tr><th>Column</th><th>Type</th><th>Constraints</th><th>Notes</th></tr>
+<tr><td><code>id</code></td><td>UUID</td><td>PK, DEFAULT uuid_generate_v4()</td><td></td></tr>
+<tr><td><code>email</code></td><td>VARCHAR(255)</td><td>UNIQUE, NOT NULL</td><td></td></tr>
+<tr><td><code>name</code></td><td>VARCHAR(255)</td><td>NOT NULL</td><td></td></tr>
+<tr><td><code>password_hash</code></td><td>VARCHAR(255)</td><td>NOT NULL</td><td>bcrypt hashed</td></tr>
+<tr><td><code>role</code></td><td>ENUM</td><td>NOT NULL</td><td>ops_manager, field_agent, system_admin, executive</td></tr>
+<tr><td><code>zone_id</code></td><td>UUID</td><td>FK → zones.id, NULLABLE</td><td>Only for field_agent role</td></tr>
+<tr><td><code>is_active</code></td><td>BOOLEAN</td><td>DEFAULT true</td><td>Soft delete</td></tr>
+<tr><td><code>notification_prefs</code></td><td>JSONB</td><td>DEFAULT '{}'</td><td>Email notification preferences</td></tr>
+<tr><td><code>created_at</code></td><td>TIMESTAMPTZ</td><td>DEFAULT NOW()</td><td></td></tr>
+<tr><td><code>updated_at</code></td><td>TIMESTAMPTZ</td><td>DEFAULT NOW()</td><td></td></tr>
+</table>
+<p><strong>Indexes:</strong> email (unique), role, zone_id, is_active</p>
+</div>
+</div>
+
+<div class="card">
+<h3 class="collapsible" onclick="toggleCollapse(this)">zones</h3>
+<div class="collapse-body">
+<table>
+<tr><th>Column</th><th>Type</th><th>Constraints</th><th>Notes</th></tr>
+<tr><td><code>id</code></td><td>UUID</td><td>PK</td><td></td></tr>
+<tr><td><code>name</code></td><td>VARCHAR(255)</td><td>NOT NULL</td><td>e.g., "Santa Ana / Anaheim"</td></tr>
+<tr><td><code>city_ids</code></td><td>UUID[]</td><td>NOT NULL</td><td>Array of city IDs in this zone</td></tr>
+<tr><td><code>created_at</code></td><td>TIMESTAMPTZ</td><td>DEFAULT NOW()</td><td></td></tr>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h3 class="collapsible" onclick="toggleCollapse(this)">cities</h3>
+<div class="collapse-body">
+<table>
+<tr><th>Column</th><th>Type</th><th>Constraints</th><th>Notes</th></tr>
+<tr><td><code>id</code></td><td>UUID</td><td>PK</td><td></td></tr>
+<tr><td><code>name</code></td><td>VARCHAR(255)</td><td>NOT NULL, UNIQUE</td><td></td></tr>
+<tr><td><code>county</code></td><td>VARCHAR(255)</td><td></td><td></td></tr>
+<tr><td><code>zip_codes</code></td><td>TEXT[]</td><td></td><td>Array of covered zip codes</td></tr>
+<tr><td><code>status</code></td><td>ENUM</td><td>DEFAULT 'active'</td><td>active, paused, disabled</td></tr>
+<tr><td><code>permit_agent_config</code></td><td>JSONB</td><td>NOT NULL</td><td>URL, selectors, search method, rate limit</td></tr>
+<tr><td><code>reporting_agent_config</code></td><td>JSONB</td><td>NOT NULL</td><td>Method (portal/email), URL/email, credentials (encrypted), field mapping</td></tr>
+<tr><td><code>created_at</code></td><td>TIMESTAMPTZ</td><td>DEFAULT NOW()</td><td></td></tr>
+<tr><td><code>updated_at</code></td><td>TIMESTAMPTZ</td><td>DEFAULT NOW()</td><td></td></tr>
+</table>
+<p><strong>Indexes:</strong> name (unique), status, zip_codes (GIN)</p>
+</div>
+</div>
+
+<div class="card">
+<h3 class="collapsible" onclick="toggleCollapse(this)">properties</h3>
+<div class="collapse-body">
+<table>
+<tr><th>Column</th><th>Type</th><th>Constraints</th><th>Notes</th></tr>
+<tr><td><code>id</code></td><td>UUID</td><td>PK</td><td></td></tr>
+<tr><td><code>address</code></td><td>VARCHAR(500)</td><td>NOT NULL</td><td>Full street address</td></tr>
+<tr><td><code>city_id</code></td><td>UUID</td><td>FK → cities.id, NOT NULL</td><td></td></tr>
+<tr><td><code>zip_code</code></td><td>VARCHAR(10)</td><td>NOT NULL</td><td></td></tr>
+<tr><td><code>llc_name</code></td><td>VARCHAR(500)</td><td>NOT NULL</td><td></td></tr>
+<tr><td><code>purchase_date</code></td><td>DATE</td><td></td><td></td></tr>
+<tr><td><code>purchase_price</code></td><td>DECIMAL(12,2)</td><td></td><td></td></tr>
+<tr><td><code>sqft</code></td><td>INTEGER</td><td></td><td></td></tr>
+<tr><td><code>bedrooms</code></td><td>INTEGER</td><td></td><td></td></tr>
+<tr><td><code>bathrooms</code></td><td>DECIMAL(3,1)</td><td></td><td></td></tr>
+<tr><td><code>lot_size</code></td><td>INTEGER</td><td></td><td>Square feet</td></tr>
+<tr><td><code>stage</code></td><td>ENUM</td><td>NOT NULL, DEFAULT 'imported'</td><td>imported, permit_checked, flagged, assigned, verified, reported, closed</td></tr>
+<tr><td><code>permit_status</code></td><td>ENUM</td><td></td><td>not_checked, permit_found, no_permit, error</td></tr>
+<tr><td><code>permit_checked_at</code></td><td>TIMESTAMPTZ</td><td></td><td></td></tr>
+<tr><td><code>permit_check_error</code></td><td>TEXT</td><td></td><td></td></tr>
+<tr><td><code>assigned_to</code></td><td>UUID</td><td>FK → users.id</td><td>Field agent</td></tr>
+<tr><td><code>assigned_at</code></td><td>TIMESTAMPTZ</td><td></td><td></td></tr>
+<tr><td><code>verification_result</code></td><td>ENUM</td><td></td><td>active_construction, no_activity</td></tr>
+<tr><td><code>verified_at</code></td><td>TIMESTAMPTZ</td><td></td><td></td></tr>
+<tr><td><code>verification_notes</code></td><td>TEXT</td><td></td><td></td></tr>
+<tr><td><code>verification_photos</code></td><td>TEXT[]</td><td></td><td>S3 URLs</td></tr>
+<tr><td><code>report_status</code></td><td>ENUM</td><td></td><td>not_reported, submitted, failed, pending_retry</td></tr>
+<tr><td><code>reported_at</code></td><td>TIMESTAMPTZ</td><td></td><td></td></tr>
+<tr><td><code>report_confirmation</code></td><td>TEXT</td><td></td><td>Reference number from city</td></tr>
+<tr><td><code>report_method</code></td><td>VARCHAR(50)</td><td></td><td>portal or email</td></tr>
+<tr><td><code>import_batch_id</code></td><td>UUID</td><td>FK → import_batches.id</td><td></td></tr>
+<tr><td><code>created_at</code></td><td>TIMESTAMPTZ</td><td>DEFAULT NOW()</td><td></td></tr>
+<tr><td><code>updated_at</code></td><td>TIMESTAMPTZ</td><td>DEFAULT NOW()</td><td></td></tr>
+</table>
+<p><strong>Indexes:</strong> city_id, llc_name, stage, assigned_to, import_batch_id, address+city_id (unique composite), permit_status, report_status</p>
+</div>
+</div>
+
+<div class="card">
+<h3 class="collapsible" onclick="toggleCollapse(this)">import_batches</h3>
+<div class="collapse-body">
+<table>
+<tr><th>Column</th><th>Type</th><th>Constraints</th><th>Notes</th></tr>
+<tr><td><code>id</code></td><td>UUID</td><td>PK</td><td></td></tr>
+<tr><td><code>filename</code></td><td>VARCHAR(500)</td><td>NOT NULL</td><td></td></tr>
+<tr><td><code>file_url</code></td><td>TEXT</td><td></td><td>S3 URL of original file</td></tr>
+<tr><td><code>imported_by</code></td><td>UUID</td><td>FK → users.id</td><td></td></tr>
+<tr><td><code>total_records</code></td><td>INTEGER</td><td></td><td></td></tr>
+<tr><td><code>new_records</code></td><td>INTEGER</td><td></td><td></td></tr>
+<tr><td><code>duplicates</code></td><td>INTEGER</td><td></td><td></td></tr>
+<tr><td><code>errors</code></td><td>INTEGER</td><td></td><td></td></tr>
+<tr><td><code>error_details</code></td><td>JSONB</td><td></td><td>Array of {row, issue, data}</td></tr>
+<tr><td><code>status</code></td><td>ENUM</td><td>DEFAULT 'processing'</td><td>processing, completed, failed</td></tr>
+<tr><td><code>source</code></td><td>ENUM</td><td>DEFAULT 'file_upload'</td><td>file_upload, api (Phase 2)</td></tr>
+<tr><td><code>created_at</code></td><td>TIMESTAMPTZ</td><td>DEFAULT NOW()</td><td></td></tr>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h3 class="collapsible" onclick="toggleCollapse(this)">audit_log</h3>
+<div class="collapse-body">
+<table>
+<tr><th>Column</th><th>Type</th><th>Constraints</th><th>Notes</th></tr>
+<tr><td><code>id</code></td><td>UUID</td><td>PK</td><td></td></tr>
+<tr><td><code>event_type</code></td><td>ENUM</td><td>NOT NULL</td><td>import, permit_check, flag, assign, verify, report, config_change, user_change</td></tr>
+<tr><td><code>property_id</code></td><td>UUID</td><td>FK → properties.id, NULLABLE</td><td></td></tr>
+<tr><td><code>city_id</code></td><td>UUID</td><td>FK → cities.id, NULLABLE</td><td></td></tr>
+<tr><td><code>user_id</code></td><td>UUID</td><td>FK → users.id, NULLABLE</td><td>NULL if system/agent triggered</td></tr>
+<tr><td><code>agent_type</code></td><td>VARCHAR(50)</td><td></td><td>permit_check, reporting, system</td></tr>
+<tr><td><code>details</code></td><td>JSONB</td><td>NOT NULL</td><td>Event-specific payload</td></tr>
+<tr><td><code>created_at</code></td><td>TIMESTAMPTZ</td><td>DEFAULT NOW()</td><td></td></tr>
+</table>
+<p><strong>Indexes:</strong> event_type, property_id, city_id, user_id, created_at (BRIN for time-series), (event_type, created_at) composite</p>
+<p><strong>Note:</strong> Append-only table. Never update or delete rows. Partition by month after 1M+ rows.</p>
+</div>
+</div>
+
+<div class="card">
+<h3 class="collapsible" onclick="toggleCollapse(this)">agent_runs</h3>
+<div class="collapse-body">
+<table>
+<tr><th>Column</th><th>Type</th><th>Constraints</th><th>Notes</th></tr>
+<tr><td><code>id</code></td><td>UUID</td><td>PK</td><td></td></tr>
+<tr><td><code>city_id</code></td><td>UUID</td><td>FK → cities.id, NOT NULL</td><td></td></tr>
+<tr><td><code>agent_type</code></td><td>ENUM</td><td>NOT NULL</td><td>permit_check, reporting</td></tr>
+<tr><td><code>property_id</code></td><td>UUID</td><td>FK → properties.id</td><td></td></tr>
+<tr><td><code>status</code></td><td>ENUM</td><td>NOT NULL</td><td>success, failed, timeout</td></tr>
+<tr><td><code>error_message</code></td><td>TEXT</td><td></td><td></td></tr>
+<tr><td><code>duration_ms</code></td><td>INTEGER</td><td></td><td>Execution time</td></tr>
+<tr><td><code>screenshot_url</code></td><td>TEXT</td><td></td><td>S3 URL of failure screenshot</td></tr>
+<tr><td><code>created_at</code></td><td>TIMESTAMPTZ</td><td>DEFAULT NOW()</td><td></td></tr>
+</table>
+<p><strong>Indexes:</strong> city_id + agent_type, status, created_at</p>
+</div>
+</div>
+
+<p style="margin-top:24px;"><strong>Entity Relationship Summary:</strong> users → zones (many-to-one). properties → cities (many-to-one). properties → users (assigned_to). properties → import_batches (many-to-one). audit_log → properties, cities, users. agent_runs → cities, properties.</p>
+</div>
+
+<!-- ==================== API DESIGN ==================== -->
+<div class="section">
+<h2>API Design</h2>
+<p>All endpoints prefixed with <code>/api</code>. Authentication via JWT in Authorization header. Role-based access enforced at middleware level.</p>
+
+<div class="card">
+<h3>Auth</h3>
+<table>
+<tr><th>Method</th><th>Path</th><th>Description</th><th>Auth</th></tr>
+<tr><td>POST</td><td><code>/api/auth/login</code></td><td>Email + password login, returns JWT</td><td>Public</td></tr>
+<tr><td>POST</td><td><code>/api/auth/logout</code></td><td>Invalidate session</td><td>Any</td></tr>
+<tr><td>GET</td><td><code>/api/auth/me</code></td><td>Current user profile + role</td><td>Any</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>Data Import (Feature A)</h3>
+<table>
+<tr><th>Method</th><th>Path</th><th>Description</th><th>Auth</th></tr>
+<tr><td>POST</td><td><code>/api/imports/upload</code></td><td>Upload Excel file, returns batch ID</td><td>Ops</td></tr>
+<tr><td>GET</td><td><code>/api/imports</code></td><td>List all import batches</td><td>Ops</td></tr>
+<tr><td>GET</td><td><code>/api/imports/:batchId</code></td><td>Import batch detail + summary</td><td>Ops</td></tr>
+<tr><td>POST</td><td><code>/api/imports/:batchId/confirm</code></td><td>Confirm import, queue permit checks</td><td>Ops</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>Pipeline & Properties (Features B, C)</h3>
+<table>
+<tr><th>Method</th><th>Path</th><th>Description</th><th>Auth</th></tr>
+<tr><td>GET</td><td><code>/api/properties</code></td><td>List properties with filters (stage, city, LLC, date)</td><td>Ops, Exec</td></tr>
+<tr><td>GET</td><td><code>/api/properties/:id</code></td><td>Property detail with full history</td><td>Ops, Agent</td></tr>
+<tr><td>POST</td><td><code>/api/properties/:id/recheck</code></td><td>Re-queue permit check for a property</td><td>Ops</td></tr>
+<tr><td>GET</td><td><code>/api/pipeline/stats</code></td><td>Pipeline stage counts + recent activity</td><td>Ops, Exec</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>Field Assignments (Features D, E)</h3>
+<table>
+<tr><th>Method</th><th>Path</th><th>Description</th><th>Auth</th></tr>
+<tr><td>GET</td><td><code>/api/assignments</code></td><td>List all assignments (filterable by agent, zone, status)</td><td>Ops</td></tr>
+<tr><td>GET</td><td><code>/api/assignments/my</code></td><td>Current agent's assignments</td><td>Agent</td></tr>
+<tr><td>POST</td><td><code>/api/assignments/auto-assign</code></td><td>Auto-assign flagged properties to agents by zone</td><td>Ops</td></tr>
+<tr><td>PUT</td><td><code>/api/assignments/:propertyId/reassign</code></td><td>Reassign property to different agent</td><td>Ops</td></tr>
+<tr><td>POST</td><td><code>/api/assignments/:propertyId/verify</code></td><td>Submit verification (result, photos, notes)</td><td>Agent</td></tr>
+<tr><td>POST</td><td><code>/api/assignments/:propertyId/photos</code></td><td>Upload verification photos</td><td>Agent</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>City Management (Features B, F)</h3>
+<table>
+<tr><th>Method</th><th>Path</th><th>Description</th><th>Auth</th></tr>
+<tr><td>GET</td><td><code>/api/cities</code></td><td>List all cities with agent status</td><td>Admin</td></tr>
+<tr><td>POST</td><td><code>/api/cities</code></td><td>Add new city</td><td>Admin</td></tr>
+<tr><td>PUT</td><td><code>/api/cities/:id</code></td><td>Update city config</td><td>Admin</td></tr>
+<tr><td>PUT</td><td><code>/api/cities/:id/permit-config</code></td><td>Update permit agent configuration</td><td>Admin</td></tr>
+<tr><td>PUT</td><td><code>/api/cities/:id/reporting-config</code></td><td>Update reporting agent configuration</td><td>Admin</td></tr>
+<tr><td>POST</td><td><code>/api/cities/:id/test-permit</code></td><td>Run test permit check against known address</td><td>Admin</td></tr>
+<tr><td>POST</td><td><code>/api/cities/:id/test-report</code></td><td>Run dry-run violation report</td><td>Admin</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>Agent Health (Feature B, F, K)</h3>
+<table>
+<tr><th>Method</th><th>Path</th><th>Description</th><th>Auth</th></tr>
+<tr><td>GET</td><td><code>/api/agents/health</code></td><td>All agents status, success rates, error counts</td><td>Admin</td></tr>
+<tr><td>GET</td><td><code>/api/agents/:cityId/:type/runs</code></td><td>Recent runs for a specific agent</td><td>Admin</td></tr>
+<tr><td>GET</td><td><code>/api/agents/:cityId/:type/errors</code></td><td>Recent errors for a specific agent</td><td>Admin</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>Dashboards & Analytics (Features G, H, I) <span class="badge p2">P2</span> <span class="badge p3">P3</span></h3>
+<table>
+<tr><th>Method</th><th>Path</th><th>Description</th><th>Auth</th><th>Phase</th></tr>
+<tr><td>GET</td><td><code>/api/dashboard/executive</code></td><td>Executive stats: violations, coverage, trends</td><td>Exec</td><td><span class="badge p2">P2</span></td></tr>
+<tr><td>GET</td><td><code>/api/llcs</code></td><td>List LLCs with flag counts, filterable</td><td>Ops, Exec</td><td><span class="badge p2">P2</span></td></tr>
+<tr><td>GET</td><td><code>/api/llcs/:name</code></td><td>LLC detail: all properties, history</td><td>Ops, Exec</td><td><span class="badge p2">P2</span></td></tr>
+<tr><td>GET</td><td><code>/api/reports/monthly</code></td><td>Monthly summary data</td><td>Ops, Exec</td><td><span class="badge p3">P3</span></td></tr>
+<tr><td>POST</td><td><code>/api/reports/export</code></td><td>Generate export (XLSX, CSV, PDF)</td><td>Ops, Exec</td><td><span class="badge p3">P3</span></td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>Audit Trail (Feature K)</h3>
+<table>
+<tr><th>Method</th><th>Path</th><th>Description</th><th>Auth</th></tr>
+<tr><td>GET</td><td><code>/api/audit</code></td><td>Search audit log (filters: event_type, property, city, user, date)</td><td>Ops, Admin</td></tr>
+<tr><td>GET</td><td><code>/api/audit/:id</code></td><td>Audit entry detail</td><td>Ops, Admin</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>User Management (Feature J)</h3>
+<table>
+<tr><th>Method</th><th>Path</th><th>Description</th><th>Auth</th></tr>
+<tr><td>GET</td><td><code>/api/users</code></td><td>List all users</td><td>Ops, Admin</td></tr>
+<tr><td>POST</td><td><code>/api/users</code></td><td>Create user + send invite</td><td>Ops</td></tr>
+<tr><td>PUT</td><td><code>/api/users/:id</code></td><td>Update user role, zone, status</td><td>Ops</td></tr>
+<tr><td>DELETE</td><td><code>/api/users/:id</code></td><td>Deactivate user (soft delete)</td><td>Ops</td></tr>
+<tr><td>GET</td><td><code>/api/zones</code></td><td>List geographic zones</td><td>Ops</td></tr>
+<tr><td>POST</td><td><code>/api/zones</code></td><td>Create zone</td><td>Ops</td></tr>
+<tr><td>PUT</td><td><code>/api/zones/:id</code></td><td>Update zone cities/name</td><td>Ops</td></tr>
+</table>
+</div>
+</div>
+
+<!-- ==================== INTEGRATIONS ==================== -->
+<div class="section">
+<h2>Integrations</h2>
+
+<div class="card">
+<h3>City Permit Systems (50 cities)</h3>
+<p>Each city's permit lookup system is accessed via Playwright browser automation. The system navigates to the city's permit portal, enters the property address, and reads the result page to determine if a permit exists.</p>
+<table>
+<tr><th>Integration</th><th>Method</th><th>Notes</th></tr>
+<tr><td>Permit Lookup</td><td>Playwright (headless browser)</td><td>Config-driven: URL, field selectors, search method, result indicators. Each city has a JSONB config stored in cities.permit_agent_config.</td></tr>
+<tr><td>Violation Reporting (Portal)</td><td>Playwright (headless browser)</td><td>Navigates to city's code enforcement portal, fills violation form, submits. Config stores form field mappings.</td></tr>
+<tr><td>Violation Reporting (Email)</td><td>Resend API</td><td>Sends formatted violation report email to city's code enforcement department. Template per city stored in reporting_agent_config.</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>Title Company API <span class="badge p2">Phase 2</span></h3>
+<table>
+<tr><th>Integration</th><th>Method</th><th>Notes</th></tr>
+<tr><td>Property Data Ingestion</td><td>REST API (polling)</td><td>Scheduled daily/weekly pull of new LLC property transactions. Replaces manual Excel upload. Endpoint, auth, and field mapping stored in system config.</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>Third-Party Services</h3>
+<table>
+<tr><th>Service</th><th>Purpose</th><th>Phase</th></tr>
+<tr><td>Mapbox</td><td>Map rendering, geocoding (address → lat/lng), route suggestions for field agents</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>Resend</td><td>Transactional email: violation reports (email cities), user invites, system alerts</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>Cloudflare R2 / AWS S3</td><td>File storage: verification photos, imported Excel files, exported reports</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>Sentry</td><td>Error tracking and alerting for agent failures and application errors</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>Claude API</td><td>Self-healing agents: analyze changed city portal layouts, suggest updated selectors</td><td><span class="badge p2">P2</span></td></tr>
+</table>
+</div>
+</div>
+
+<!-- ==================== INFRASTRUCTURE ==================== -->
+<div class="section">
+<h2>Infrastructure</h2>
+
+<div class="card">
+<h3>Deployment Architecture</h3>
+<pre>
+┌─────────────────────────────────────────────────┐
+│                  Railway / Render                │
+├─────────────────────────────────────────────────┤
+│                                                 │
+│  ┌─────────────┐  ┌─────────────┐              │
+│  │  Web Server  │  │   Worker    │              │
+│  │  (Next.js)   │  │  (BullMQ)  │              │
+│  │  1-2 dynos   │  │  1-2 dynos │              │
+│  └──────┬───────┘  └──────┬──────┘              │
+│         │                  │                     │
+│  ┌──────┴───────┐  ┌──────┴──────┐              │
+│  │ PostgreSQL   │  │    Redis    │              │
+│  │  (managed)   │  │  (managed)  │              │
+│  └──────────────┘  └─────────────┘              │
+│                                                 │
+│  ┌──────────────────────────────────┐           │
+│  │        Cloudflare R2 / S3        │           │
+│  │  (photos, files, exports)        │           │
+│  └──────────────────────────────────┘           │
+│                                                 │
+└─────────────────────────────────────────────────┘
+</pre>
+</div>
+
+<div class="card">
+<h3>CI/CD Pipeline</h3>
+<table>
+<tr><th>Stage</th><th>Tool</th><th>Actions</th></tr>
+<tr><td>Lint</td><td>GitHub Actions</td><td>ESLint, Prettier, TypeScript type check</td></tr>
+<tr><td>Test</td><td>GitHub Actions</td><td>Unit tests (Vitest), integration tests (Playwright for agent testing)</td></tr>
+<tr><td>Build</td><td>GitHub Actions</td><td>Next.js build, Docker image creation</td></tr>
+<tr><td>Deploy (staging)</td><td>Railway/Render</td><td>Auto-deploy on PR merge to develop branch</td></tr>
+<tr><td>Deploy (production)</td><td>Railway/Render</td><td>Auto-deploy on PR merge to main branch</td></tr>
+<tr><td>DB Migrate</td><td>Prisma Migrate</td><td>Run pending migrations on deploy</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>Scaling Strategy</h3>
+<table>
+<tr><th>Component</th><th>Phase 1 (10 cities)</th><th>Phase 2 (25 cities)</th><th>Phase 3 (50 cities)</th></tr>
+<tr><td>Web Server</td><td>1 dyno</td><td>1-2 dynos</td><td>2 dynos</td></tr>
+<tr><td>Worker (agents)</td><td>1 dyno</td><td>2 dynos</td><td>3-4 dynos</td></tr>
+<tr><td>PostgreSQL</td><td>Basic (1 GB)</td><td>Standard (4 GB)</td><td>Standard (8 GB)</td></tr>
+<tr><td>Redis</td><td>Basic (25 MB)</td><td>Standard (100 MB)</td><td>Standard (250 MB)</td></tr>
+<tr><td>Storage</td><td>~5 GB</td><td>~25 GB</td><td>~100 GB</td></tr>
+<tr><td>Est. Monthly Cost</td><td>$50-100</td><td>$150-250</td><td>$300-500</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>Monitoring & Alerting</h3>
+<table>
+<tr><th>What</th><th>Tool</th><th>Alert Condition</th></tr>
+<tr><td>Application errors</td><td>Sentry</td><td>Any unhandled exception</td></tr>
+<tr><td>Agent failures</td><td>Custom + Sentry</td><td>Agent success rate drops below 70%</td></tr>
+<tr><td>Queue depth</td><td>BullMQ Dashboard</td><td>Queue backlog > 100 jobs</td></tr>
+<tr><td>API latency</td><td>Railway metrics</td><td>p95 > 2 seconds</td></tr>
+<tr><td>Database</td><td>Managed DB metrics</td><td>Connection pool > 80%, disk > 80%</td></tr>
+<tr><td>Uptime</td><td>Better Uptime / Railway</td><td>Any downtime > 5 minutes</td></tr>
+</table>
+</div>
+</div>
+
+<!-- ==================== SECURITY ==================== -->
+<div class="section">
+<h2>Security</h2>
+
+<div class="card">
+<h3>Authentication Flow</h3>
+<pre>
+User → Login (email + password)
+  → Server validates credentials (bcrypt compare)
+  → Server issues JWT (24hr expiry) + refresh token (7 day)
+  → JWT stored in httpOnly cookie
+  → Every API request: middleware validates JWT, extracts user + role
+  → Role checked against endpoint permission
+  → Refresh token rotated on each use
+</pre>
+</div>
+
+<div class="card">
+<h3>Role-Based Access Control (RBAC) Matrix</h3>
+<table>
+<tr><th>Resource</th><th>Ops Manager</th><th>Field Agent</th><th>System Admin</th><th>Executive</th></tr>
+<tr><td>Data Import</td><td>CRUD</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Pipeline (all properties)</td><td>Read, Update</td><td>—</td><td>—</td><td>Read</td></tr>
+<tr><td>Assigned Properties</td><td>Read, Update</td><td>Read (own), Update (own)</td><td>—</td><td>—</td></tr>
+<tr><td>Field Verification</td><td>Read</td><td>Create (own)</td><td>—</td><td>—</td></tr>
+<tr><td>City Config</td><td>—</td><td>—</td><td>CRUD</td><td>—</td></tr>
+<tr><td>Agent Health</td><td>Read</td><td>—</td><td>Read, Update</td><td>—</td></tr>
+<tr><td>Repeat Offenders</td><td>Read</td><td>—</td><td>—</td><td>Read</td></tr>
+<tr><td>Reports & Export</td><td>Read, Create</td><td>—</td><td>—</td><td>Read, Create</td></tr>
+<tr><td>Audit Trail</td><td>Read</td><td>—</td><td>Read</td><td>—</td></tr>
+<tr><td>User Management</td><td>CRUD</td><td>—</td><td>Read</td><td>—</td></tr>
+<tr><td>Settings (own)</td><td>Read, Update</td><td>Read, Update</td><td>Read, Update</td><td>Read, Update</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>Data Encryption</h3>
+<table>
+<tr><th>Data</th><th>At Rest</th><th>In Transit</th><th>Notes</th></tr>
+<tr><td>Passwords</td><td>bcrypt (12 rounds)</td><td>HTTPS/TLS 1.3</td><td>Never stored in plain text</td></tr>
+<tr><td>City portal credentials</td><td>AES-256 encrypted in DB</td><td>HTTPS</td><td>Encryption key in environment variable, not in code</td></tr>
+<tr><td>JWT tokens</td><td>—</td><td>httpOnly, Secure, SameSite cookies</td><td>Short-lived (24hr)</td></tr>
+<tr><td>Database</td><td>Managed DB encryption</td><td>TLS connection</td><td>Provider-managed encryption at rest</td></tr>
+<tr><td>File storage</td><td>S3 server-side encryption</td><td>HTTPS</td><td>Signed URLs for access (15 min expiry)</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>Additional Security Measures</h3>
+<table>
+<tr><th>Measure</th><th>Implementation</th></tr>
+<tr><td>Rate limiting</td><td>Express rate limiter: 100 req/min per user for API, 10 req/min for auth endpoints</td></tr>
+<tr><td>Input validation</td><td>Zod schemas on all API inputs. Parameterized queries via Prisma (no SQL injection).</td></tr>
+<tr><td>CORS</td><td>Restricted to app domain only. No wildcard origins.</td></tr>
+<tr><td>CSP headers</td><td>Content Security Policy restricting script sources, preventing XSS.</td></tr>
+<tr><td>Dependency scanning</td><td>GitHub Dependabot for automatic vulnerability alerts on npm packages.</td></tr>
+<tr><td>Secrets management</td><td>All secrets in environment variables. Never committed to git. Railway/Render secrets manager.</td></tr>
+<tr><td>Audit logging</td><td>All data mutations logged to audit_log table with user, timestamp, and before/after state.</td></tr>
+<tr><td>Session management</td><td>Single active session per user. New login invalidates previous session.</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>Incident Response</h3>
+<table>
+<tr><th>Scenario</th><th>Response</th></tr>
+<tr><td>Agent credentials compromised</td><td>Rotate credentials immediately via City Management. All credentials AES-encrypted, so DB access alone doesn't expose them.</td></tr>
+<tr><td>City blocks our IP</td><td>Investigate rate limits. Reduce request frequency. Consider rotating IP via proxy if needed (Phase 2).</td></tr>
+<tr><td>Data breach</td><td>This is an internal tool with no PII beyond employee emails. Minimal exposure surface. Rotate all passwords, invalidate all JWTs, audit access logs.</td></tr>
+<tr><td>Agent runs amok (submits false reports)</td><td>Kill switch per city in admin panel. Audit trail shows every submission. Can provide corrections to cities referencing confirmation numbers.</td></tr>
+</table>
+</div>
+</div>
+
+</div><!-- end container -->
+
+<script>
+function showSection(index, tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section')[index].classList.add('active');
+  tab.classList.add('active');
+}
+
+function toggleCollapse(el) {
+  el.classList.toggle('open');
+  const body = el.nextElementSibling;
+  body.classList.toggle('open');
+}
+</script>
+</body>
+</html>

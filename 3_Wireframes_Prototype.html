@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Permit Tracker — Wireframe Prototype</title>
+<style>
+:root {
+  --teal: #0d9488;
+  --teal-light: #14b8a6;
+  --teal-dark: #0f766e;
+  --teal-50: #f0fdfa;
+  --teal-100: #ccfbf1;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+  --red: #ef4444;
+  --red-light: #fef2f2;
+  --green: #22c55e;
+  --green-light: #f0fdf4;
+  --yellow: #eab308;
+  --yellow-light: #fefce8;
+  --blue: #3b82f6;
+  --blue-light: #eff6ff;
+  --sidebar-w: 240px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--gray-50); color: var(--gray-800); }
+
+/* Top nav for switching Desktop/Mobile */
+.proto-nav { background: var(--gray-900); color:#fff; display:flex; align-items:center; padding:0 24px; height:48px; position:fixed; top:0; left:0; right:0; z-index:1000; }
+.proto-nav .logo { font-weight:700; font-size:16px; margin-right:32px; color:var(--teal-light); }
+.proto-nav .tabs { display:flex; gap:4px; }
+.proto-nav .tab { padding:8px 16px; border-radius:6px 6px 0 0; cursor:pointer; font-size:13px; color:var(--gray-400); transition:all .2s; }
+.proto-nav .tab:hover { color:#fff; }
+.proto-nav .tab.active { background:var(--teal-dark); color:#fff; }
+.proto-nav .phase-label { margin-left:auto; font-size:12px; color:var(--gray-400); }
+
+/* Interface containers */
+.interface { display:none; padding-top:48px; }
+.interface.active { display:block; }
+
+/* ========== DESKTOP INTERFACE ========== */
+.desktop-layout { display:flex; min-height:calc(100vh - 48px); }
+
+/* Sidebar */
+.sidebar { width:var(--sidebar-w); background:#fff; border-right:1px solid var(--gray-200); position:fixed; top:48px; bottom:0; left:0; overflow-y:auto; z-index:100; }
+.sidebar .user-info { padding:16px; border-bottom:1px solid var(--gray-200); }
+.sidebar .user-info .name { font-weight:600; font-size:14px; }
+.sidebar .user-info .role { font-size:12px; color:var(--gray-500); }
+.sidebar .role-switcher { padding:8px 16px; border-bottom:1px solid var(--gray-200); }
+.sidebar .role-switcher select { width:100%; padding:6px 8px; border:1px solid var(--gray-300); border-radius:6px; font-size:12px; background:#fff; }
+.sidebar nav { padding:8px 0; }
+.sidebar nav .nav-section { padding:4px 16px; font-size:10px; text-transform:uppercase; letter-spacing:1px; color:var(--gray-400); margin-top:12px; }
+.sidebar nav a { display:flex; align-items:center; gap:10px; padding:8px 16px; font-size:13px; color:var(--gray-600); text-decoration:none; cursor:pointer; transition:all .15s; }
+.sidebar nav a:hover { background:var(--teal-50); color:var(--teal-dark); }
+.sidebar nav a.active { background:var(--teal-50); color:var(--teal); font-weight:600; border-right:3px solid var(--teal); }
+.sidebar nav a .badge { margin-left:auto; background:var(--red); color:#fff; font-size:10px; padding:2px 6px; border-radius:10px; }
+.sidebar nav a.hidden-nav { display:none; }
+
+/* Main content */
+.main-content { margin-left:var(--sidebar-w); flex:1; padding:24px; }
+
+/* Screen containers */
+.screen { display:none; }
+.screen.active { display:block; }
+
+/* Common components */
+.page-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
+.page-header h1 { font-size:22px; font-weight:700; }
+.page-header .actions { display:flex; gap:8px; }
+
+.btn { padding:8px 16px; border-radius:6px; border:none; font-size:13px; cursor:pointer; font-weight:500; transition:all .15s; }
+.btn-primary { background:var(--teal); color:#fff; }
+.btn-primary:hover { background:var(--teal-dark); }
+.btn-secondary { background:#fff; border:1px solid var(--gray-300); color:var(--gray-700); }
+.btn-secondary:hover { background:var(--gray-50); }
+.btn-sm { padding:5px 10px; font-size:12px; }
+.btn-danger { background:var(--red); color:#fff; }
+
+.card { background:#fff; border:1px solid var(--gray-200); border-radius:8px; padding:20px; margin-bottom:16px; }
+.card-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.card-title { font-size:14px; font-weight:600; }
+
+.stat-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px; margin-bottom:24px; }
+.stat-card { background:#fff; border:1px solid var(--gray-200); border-radius:8px; padding:16px; }
+.stat-card .label { font-size:12px; color:var(--gray-500); margin-bottom:4px; }
+.stat-card .value { font-size:28px; font-weight:700; color:var(--gray-900); }
+.stat-card .sub { font-size:12px; color:var(--gray-400); margin-top:2px; }
+.stat-card.teal { border-left:4px solid var(--teal); }
+.stat-card.green { border-left:4px solid var(--green); }
+.stat-card.yellow { border-left:4px solid var(--yellow); }
+.stat-card.red { border-left:4px solid var(--red); }
+.stat-card.blue { border-left:4px solid var(--blue); }
+
+.pipeline-bar { display:flex; gap:2px; margin-bottom:24px; border-radius:8px; overflow:hidden; height:32px; }
+.pipeline-bar .segment { display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; color:#fff; cursor:pointer; transition:all .2s; }
+.pipeline-bar .segment:hover { opacity:.85; }
+
+table { width:100%; border-collapse:collapse; }
+table th { text-align:left; padding:10px 12px; font-size:12px; font-weight:600; color:var(--gray-500); text-transform:uppercase; letter-spacing:.5px; border-bottom:2px solid var(--gray-200); background:var(--gray-50); }
+table td { padding:10px 12px; font-size:13px; border-bottom:1px solid var(--gray-100); }
+table tr:hover { background:var(--gray-50); }
+table .clickable { color:var(--teal); cursor:pointer; font-weight:500; }
+table .clickable:hover { text-decoration:underline; }
+
+.badge-status { display:inline-block; padding:3px 8px; border-radius:12px; font-size:11px; font-weight:600; }
+.badge-imported { background:var(--blue-light); color:var(--blue); }
+.badge-checked { background:var(--teal-50); color:var(--teal); }
+.badge-flagged { background:var(--yellow-light); color:#b45309; }
+.badge-assigned { background:#f3e8ff; color:#7c3aed; }
+.badge-verified { background:#fce7f3; color:#be185d; }
+.badge-reported { background:var(--green-light); color:#15803d; }
+.badge-error { background:var(--red-light); color:var(--red); }
+.badge-active { background:var(--green-light); color:#15803d; }
+.badge-failing { background:var(--red-light); color:var(--red); }
+.badge-degraded { background:var(--yellow-light); color:#b45309; }
+
+.filter-bar { display:flex; gap:12px; margin-bottom:20px; flex-wrap:wrap; }
+.filter-bar select, .filter-bar input { padding:7px 12px; border:1px solid var(--gray-300); border-radius:6px; font-size:13px; background:#fff; }
+.filter-bar input[type="text"] { min-width:200px; }
+
+.empty-state { text-align:center; padding:48px; color:var(--gray-400); }
+.empty-state .icon { font-size:48px; margin-bottom:12px; }
+.empty-state p { font-size:14px; }
+
+/* Tabs inside screens */
+.inner-tabs { display:flex; gap:0; border-bottom:2px solid var(--gray-200); margin-bottom:20px; }
+.inner-tab { padding:10px 20px; font-size:13px; color:var(--gray-500); cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-2px; transition:all .15s; }
+.inner-tab:hover { color:var(--gray-700); }
+.inner-tab.active { color:var(--teal); border-bottom-color:var(--teal); font-weight:600; }
+
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+
+/* Upload area */
+.upload-area { border:2px dashed var(--gray-300); border-radius:8px; padding:40px; text-align:center; cursor:pointer; transition:all .2s; }
+.upload-area:hover { border-color:var(--teal); background:var(--teal-50); }
+.upload-area .icon { font-size:36px; color:var(--gray-400); margin-bottom:8px; }
+.upload-area p { color:var(--gray-500); font-size:14px; }
+
+/* Modal overlay */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.4); display:flex; align-items:center; justify-content:center; z-index:500; display:none; }
+.modal-overlay.visible { display:flex; }
+.modal { background:#fff; border-radius:12px; padding:24px; max-width:500px; width:90%; max-height:80vh; overflow-y:auto; }
+.modal h2 { font-size:18px; margin-bottom:16px; }
+.form-group { margin-bottom:16px; }
+.form-group label { display:block; font-size:12px; font-weight:600; color:var(--gray-600); margin-bottom:4px; }
+.form-group input, .form-group select, .form-group textarea { width:100%; padding:8px 12px; border:1px solid var(--gray-300); border-radius:6px; font-size:13px; }
+.form-group textarea { min-height:80px; resize:vertical; }
+.modal-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:20px; }
+
+/* Property detail */
+.detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.detail-item { margin-bottom:12px; }
+.detail-item .label { font-size:11px; text-transform:uppercase; letter-spacing:.5px; color:var(--gray-400); margin-bottom:2px; }
+.detail-item .value { font-size:14px; font-weight:500; }
+
+/* Map placeholder */
+.map-placeholder { background:var(--gray-100); border:1px solid var(--gray-200); border-radius:8px; height:400px; display:flex; align-items:center; justify-content:center; color:var(--gray-400); font-size:14px; }
+
+/* Agent config */
+.config-section { background:var(--gray-50); border:1px solid var(--gray-200); border-radius:8px; padding:16px; margin-bottom:16px; }
+.config-section h3 { font-size:14px; margin-bottom:12px; }
+
+/* Chart placeholder */
+.chart-placeholder { background:var(--gray-50); border:1px solid var(--gray-200); border-radius:8px; height:250px; display:flex; align-items:center; justify-content:center; color:var(--gray-400); font-size:13px; }
+
+/* Phase badge */
+.phase-badge { display:inline-block; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:700; }
+.phase-1 { background:var(--teal-100); color:var(--teal-dark); }
+.phase-2 { background:#ddd6fe; color:#6d28d9; }
+.phase-3 { background:#fce7f3; color:#be185d; }
+
+/* ========== MOBILE INTERFACE ========== */
+.mobile-container { max-width:390px; margin:16px auto; background:#fff; border-radius:24px; box-shadow:0 4px 24px rgba(0,0,0,.12); overflow:hidden; min-height:700px; position:relative; border:8px solid var(--gray-800); }
+.mobile-header { background:var(--teal); color:#fff; padding:16px; display:flex; align-items:center; gap:12px; }
+.mobile-header h2 { font-size:16px; font-weight:600; }
+.mobile-header .back { cursor:pointer; font-size:18px; }
+.mobile-body { padding:16px; min-height:520px; overflow-y:auto; }
+.mobile-tabs { display:flex; background:#fff; border-top:1px solid var(--gray-200); }
+.mobile-tab { flex:1; padding:10px; text-align:center; font-size:11px; color:var(--gray-400); cursor:pointer; transition:all .15s; }
+.mobile-tab.active { color:var(--teal); font-weight:600; }
+.mobile-tab .icon { font-size:20px; display:block; margin-bottom:2px; }
+
+.mobile-screen { display:none; }
+.mobile-screen.active { display:block; }
+
+.mobile-card { background:#fff; border:1px solid var(--gray-200); border-radius:12px; padding:14px; margin-bottom:12px; cursor:pointer; transition:all .15s; }
+.mobile-card:hover { border-color:var(--teal); }
+.mobile-card .address { font-weight:600; font-size:14px; margin-bottom:4px; }
+.mobile-card .meta { font-size:12px; color:var(--gray-500); }
+.mobile-card .llc { font-size:12px; color:var(--gray-600); margin-top:4px; }
+
+.mobile-btn { width:100%; padding:14px; border:none; border-radius:10px; font-size:15px; font-weight:600; cursor:pointer; margin-bottom:10px; }
+.mobile-btn-red { background:#fee2e2; color:#dc2626; }
+.mobile-btn-green { background:#dcfce7; color:#15803d; }
+.mobile-btn-teal { background:var(--teal); color:#fff; }
+
+.photo-upload-area { border:2px dashed var(--gray-300); border-radius:10px; padding:24px; text-align:center; color:var(--gray-400); font-size:13px; margin-bottom:12px; }
+
+.mobile-detail-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--gray-100); font-size:13px; }
+.mobile-detail-row .label { color:var(--gray-500); }
+.mobile-detail-row .val { font-weight:500; }
+
+.mobile-map { background:var(--gray-100); border-radius:12px; height:350px; display:flex; align-items:center; justify-content:center; color:var(--gray-400); font-size:13px; }
+
+.mobile-summary-card { background:var(--teal-50); border-radius:12px; padding:16px; text-align:center; margin-bottom:12px; }
+.mobile-summary-card .big-num { font-size:32px; font-weight:700; color:var(--teal); }
+.mobile-summary-card .label { font-size:12px; color:var(--gray-500); }
+
+/* Phase overlay tags */
+.phase-tag { position:absolute; top:8px; right:8px; }
+</style>
+</head>
+<body>
+
+<!-- Prototype Navigation -->
+<div class="proto-nav">
+  <div class="logo">Permit Tracker</div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchInterface('desktop')">Desktop App</div>
+    <div class="tab" onclick="switchInterface('mobile')">Mobile App (Field Agent)</div>
+  </div>
+  <div class="phase-label">
+    <span class="phase-badge phase-1">P1</span>
+    <span class="phase-badge phase-2">P2</span>
+    <span class="phase-badge phase-3">P3</span>
+    = Phase indicators
+  </div>
+</div>
+
+<!-- ==================== DESKTOP INTERFACE ==================== -->
+<div class="interface active" id="desktop-interface">
+<div class="desktop-layout">
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="user-info">
+    <div class="name">Paul Williams</div>
+    <div class="role" id="current-role-label">Operations Manager</div>
+  </div>
+  <div class="role-switcher">
+    <select id="role-switcher" onchange="switchRole(this.value)">
+      <option value="ops">Operations Manager</option>
+      <option value="admin">System Admin</option>
+      <option value="exec">Executive</option>
+    </select>
+  </div>
+  <nav id="sidebar-nav">
+    <div class="nav-section">Main</div>
+    <a class="active" data-screen="d1" data-roles="ops" onclick="showScreen('d1')">📊 Ops Dashboard</a>
+    <a data-screen="d2" data-roles="admin" onclick="showScreen('d2')">🔧 Agent Health</a>
+    <a data-screen="d3" data-roles="exec" onclick="showScreen('d3')">📈 Executive Dashboard <span class="phase-badge phase-2">P2</span></a>
+
+    <div class="nav-section">Pipeline</div>
+    <a data-screen="d4" data-roles="ops" onclick="showScreen('d4')">📥 Data Import</a>
+    <a data-screen="d7" data-roles="ops" onclick="showScreen('d7')">🔄 Pipeline <span class="badge">12</span></a>
+    <a data-screen="d10" data-roles="ops" onclick="showScreen('d10')">🚗 Field Assignments</a>
+
+    <div class="nav-section">Configuration</div>
+    <a data-screen="d13" data-roles="admin" onclick="showScreen('d13')">🏙️ City Management</a>
+    <a data-screen="d23" data-roles="ops,admin" onclick="showScreen('d23')">📋 Audit Trail</a>
+
+    <div class="nav-section">Intelligence</div>
+    <a data-screen="d19" data-roles="ops,exec" onclick="showScreen('d19')">🔍 Repeat Offenders <span class="phase-badge phase-2">P2</span></a>
+    <a data-screen="d21" data-roles="ops,exec" onclick="showScreen('d21')">📄 Reports & Export <span class="phase-badge phase-3">P3</span></a>
+
+    <div class="nav-section">Admin</div>
+    <a data-screen="d25" data-roles="ops,admin" onclick="showScreen('d25')">👥 User Management</a>
+    <a data-screen="d27" data-roles="ops,admin,exec" onclick="showScreen('d27')">⚙️ Settings</a>
+  </nav>
+</div>
+
+<!-- Main Content Area -->
+<div class="main-content">
+
+<!-- D1: Ops Dashboard -->
+<div class="screen active" id="screen-d1">
+  <div class="page-header">
+    <h1>Operations Dashboard</h1>
+    <div class="actions">
+      <button class="btn btn-primary" onclick="showScreen('d4')">📥 Import Data</button>
+    </div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card teal"><div class="label">Properties in Pipeline</div><div class="value">347</div><div class="sub">+42 this month</div></div>
+    <div class="stat-card yellow"><div class="label">Awaiting Field Verification</div><div class="value">28</div><div class="sub">12 assigned, 16 unassigned</div></div>
+    <div class="stat-card green"><div class="label">Violations Reported (MTD)</div><div class="value">19</div><div class="sub">↑ 26% vs last month</div></div>
+    <div class="stat-card red"><div class="label">Agent Errors</div><div class="value">3</div><div class="sub">2 permit check, 1 reporting</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title">Pipeline Overview</div></div>
+    <div class="pipeline-bar">
+      <div class="segment" style="flex:5;background:var(--blue)" onclick="showScreen('d7')">Imported (142)</div>
+      <div class="segment" style="flex:3;background:var(--teal)" onclick="showScreen('d7')">Checked (89)</div>
+      <div class="segment" style="flex:2;background:var(--yellow)" onclick="showScreen('d7')">Flagged (52)</div>
+      <div class="segment" style="flex:1.5;background:#7c3aed" onclick="showScreen('d10')">Assigned (28)</div>
+      <div class="segment" style="flex:1;background:#be185d" onclick="showScreen('d7')">Verified (17)</div>
+      <div class="segment" style="flex:1;background:var(--green)" onclick="showScreen('d7')">Reported (19)</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Recent Activity</div>
+      <button class="btn btn-secondary btn-sm">View All</button>
+    </div>
+    <table>
+      <thead><tr><th>Time</th><th>Property</th><th>Event</th><th>City</th></tr></thead>
+      <tbody>
+        <tr><td>2 min ago</td><td class="clickable" onclick="showScreen('d9')">1234 Oak Ave</td><td><span class="badge-status badge-reported">Reported</span></td><td>Santa Ana</td></tr>
+        <tr><td>15 min ago</td><td class="clickable" onclick="showScreen('d9')">567 Palm Dr</td><td><span class="badge-status badge-verified">Verified — Active</span></td><td>Anaheim</td></tr>
+        <tr><td>1 hr ago</td><td class="clickable" onclick="showScreen('d9')">890 Elm St</td><td><span class="badge-status badge-flagged">Flagged — No Permit</span></td><td>Long Beach</td></tr>
+        <tr><td>2 hr ago</td><td class="clickable" onclick="showScreen('d9')">321 Maple Ln</td><td><span class="badge-status badge-error">Permit Check Error</span></td><td>Irvine</td></tr>
+        <tr><td>3 hr ago</td><td class="clickable" onclick="showScreen('d9')">654 Cedar Blvd</td><td><span class="badge-status badge-checked">Permit Found</span></td><td>Torrance</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- D2: Agent Health Dashboard -->
+<div class="screen" id="screen-d2">
+  <div class="page-header">
+    <h1>Agent Health Dashboard</h1>
+    <div class="actions"><button class="btn btn-secondary">↻ Refresh All</button></div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card green"><div class="label">Agents Active</div><div class="value">17</div><div class="sub">of 20 total</div></div>
+    <div class="stat-card red"><div class="label">Agents Failing</div><div class="value">2</div><div class="sub">Requires attention</div></div>
+    <div class="stat-card yellow"><div class="label">Agents Degraded</div><div class="value">1</div><div class="sub">Slow response times</div></div>
+    <div class="stat-card teal"><div class="label">Avg Success Rate</div><div class="value">94%</div><div class="sub">Last 7 days</div></div>
+  </div>
+
+  <div class="inner-tabs">
+    <div class="inner-tab active" onclick="switchInnerTab(this,'d2-tabs')">Permit Check Agents</div>
+    <div class="inner-tab" onclick="switchInnerTab(this,'d2-tabs')">Reporting Agents</div>
+  </div>
+
+  <div class="tab-content active" data-tabgroup="d2-tabs">
+    <table>
+      <thead><tr><th>City</th><th>Status</th><th>Last Run</th><th>Success Rate</th><th>Errors (7d)</th><th>Actions</th></tr></thead>
+      <tbody>
+        <tr><td>Los Angeles</td><td><span class="badge-status badge-active">Active</span></td><td>5 min ago</td><td>98%</td><td>1</td><td><span class="clickable" onclick="showScreen('d18')">View Details</span></td></tr>
+        <tr><td>Santa Ana</td><td><span class="badge-status badge-active">Active</span></td><td>12 min ago</td><td>96%</td><td>2</td><td><span class="clickable" onclick="showScreen('d18')">View Details</span></td></tr>
+        <tr><td>Long Beach</td><td><span class="badge-status badge-failing">Failing</span></td><td>2 hrs ago</td><td>23%</td><td>18</td><td><span class="clickable" onclick="showScreen('d18')">View Details</span></td></tr>
+        <tr><td>Anaheim</td><td><span class="badge-status badge-active">Active</span></td><td>8 min ago</td><td>95%</td><td>3</td><td><span class="clickable" onclick="showScreen('d18')">View Details</span></td></tr>
+        <tr><td>Irvine</td><td><span class="badge-status badge-degraded">Degraded</span></td><td>25 min ago</td><td>82%</td><td>8</td><td><span class="clickable" onclick="showScreen('d18')">View Details</span></td></tr>
+        <tr><td>Torrance</td><td><span class="badge-status badge-active">Active</span></td><td>3 min ago</td><td>99%</td><td>0</td><td><span class="clickable" onclick="showScreen('d18')">View Details</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tab-content" data-tabgroup="d2-tabs">
+    <table>
+      <thead><tr><th>City</th><th>Method</th><th>Status</th><th>Last Submission</th><th>Success Rate</th><th>Actions</th></tr></thead>
+      <tbody>
+        <tr><td>Los Angeles</td><td>Portal</td><td><span class="badge-status badge-active">Active</span></td><td>Yesterday</td><td>100%</td><td><span class="clickable" onclick="showScreen('d18')">View Details</span></td></tr>
+        <tr><td>Santa Ana</td><td>Email</td><td><span class="badge-status badge-active">Active</span></td><td>2 days ago</td><td>100%</td><td><span class="clickable" onclick="showScreen('d18')">View Details</span></td></tr>
+        <tr><td>Long Beach</td><td>Portal</td><td><span class="badge-status badge-failing">Failing</span></td><td>5 days ago</td><td>40%</td><td><span class="clickable" onclick="showScreen('d18')">View Details</span></td></tr>
+        <tr><td>Anaheim</td><td>Email</td><td><span class="badge-status badge-active">Active</span></td><td>Yesterday</td><td>100%</td><td><span class="clickable" onclick="showScreen('d18')">View Details</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- D3: Executive Dashboard (Phase 2) -->
+<div class="screen" id="screen-d3">
+  <div class="page-header">
+    <h1>Executive Dashboard <span class="phase-badge phase-2">Phase 2</span></h1>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card teal"><div class="label">Total Violations Reported</div><div class="value">127</div><div class="sub">All time</div></div>
+    <div class="stat-card green"><div class="label">This Month</div><div class="value">19</div><div class="sub">↑ 26% vs last month</div></div>
+    <div class="stat-card blue"><div class="label">Cities Active</div><div class="value">10</div><div class="sub">of 50 target</div></div>
+    <div class="stat-card yellow"><div class="label">Repeat Offender LLCs</div><div class="value">8</div><div class="sub">Flagged 3+ times</div></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px;">Violations Reported — Last 6 Months</div>
+      <div class="chart-placeholder">📊 Bar chart: Monthly violation counts trending upward</div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px;">City Coverage Growth</div>
+      <div class="chart-placeholder">📈 Line chart: Cities onboarded over time (target: 50)</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <div class="card-header">
+      <div class="card-title">Top Repeat Offender LLCs</div>
+      <button class="btn btn-secondary btn-sm" onclick="showScreen('d19')">View All</button>
+    </div>
+    <table>
+      <thead><tr><th>LLC Name</th><th>Properties Flagged</th><th>Cities</th><th>Violations Reported</th></tr></thead>
+      <tbody>
+        <tr><td class="clickable" onclick="showScreen('d20')">Pacific Flip Holdings LLC</td><td>12</td><td>LA, Santa Ana, Anaheim</td><td>9</td></tr>
+        <tr><td class="clickable" onclick="showScreen('d20')">SoCal Reno Group LLC</td><td>8</td><td>Long Beach, Torrance</td><td>6</td></tr>
+        <tr><td class="clickable" onclick="showScreen('d20')">Sunrise Property Ventures LLC</td><td>7</td><td>Irvine, Anaheim</td><td>5</td></tr>
+        <tr><td class="clickable" onclick="showScreen('d20')">Golden State Remodel LLC</td><td>5</td><td>LA, Torrance, Glendale</td><td>4</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- D4: Data Import - Upload -->
+<div class="screen" id="screen-d4">
+  <div class="page-header">
+    <h1>Data Import</h1>
+  </div>
+
+  <div class="inner-tabs">
+    <div class="inner-tab active" onclick="switchInnerTab(this,'d4-tabs')">Upload File</div>
+    <div class="inner-tab" onclick="switchInnerTab(this,'d4-tabs')">Import History</div>
+    <div class="inner-tab" onclick="switchInnerTab(this,'d4-tabs')">API Settings <span class="phase-badge phase-2">P2</span></div>
+  </div>
+
+  <div class="tab-content active" data-tabgroup="d4-tabs">
+    <div class="card">
+      <div class="upload-area">
+        <div class="icon">📁</div>
+        <p><strong>Drop Excel file here</strong> or click to browse</p>
+        <p style="font-size:12px;margin-top:8px;color:var(--gray-400);">Accepts .xlsx, .xls, .csv — Monthly title company export</p>
+      </div>
+    </div>
+    <div class="card" style="display:none;" id="import-preview">
+      <div class="card-title" style="margin-bottom:12px;">Import Preview</div>
+    </div>
+  </div>
+
+  <div class="tab-content" data-tabgroup="d4-tabs">
+    <table>
+      <thead><tr><th>Date</th><th>File</th><th>Records</th><th>New</th><th>Duplicates</th><th>Errors</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Feb 1, 2026</td><td>title_export_feb2026.xlsx</td><td>156</td><td>142</td><td>12</td><td>2</td><td><span class="badge-status badge-active">Processed</span></td></tr>
+        <tr><td>Jan 2, 2026</td><td>title_export_jan2026.xlsx</td><td>134</td><td>128</td><td>6</td><td>0</td><td><span class="badge-status badge-active">Processed</span></td></tr>
+        <tr><td>Dec 3, 2025</td><td>title_export_dec2025.xlsx</td><td>118</td><td>112</td><td>5</td><td>1</td><td><span class="badge-status badge-active">Processed</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tab-content" data-tabgroup="d4-tabs">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">Title Company API Integration <span class="phase-badge phase-2">Phase 2</span></div>
+      <div class="form-group"><label>API Endpoint</label><input type="text" placeholder="https://api.titlecompany.com/v1/transactions"></div>
+      <div class="form-group"><label>API Key</label><input type="text" placeholder="••••••••••••••••"></div>
+      <div class="form-group"><label>Sync Schedule</label><select><option>Daily at 6:00 AM</option><option>Weekly on Monday</option><option>Monthly on 1st</option></select></div>
+      <div class="form-group"><label>Last Sync</label><div style="font-size:13px;color:var(--gray-500);">Never — not yet configured</div></div>
+      <button class="btn btn-primary">Save & Test Connection</button>
+    </div>
+  </div>
+</div>
+
+<!-- D5: Import Summary (shown after upload) -->
+<div class="screen" id="screen-d5">
+  <div class="page-header">
+    <h1>Import Summary</h1>
+    <div class="actions"><button class="btn btn-secondary" onclick="showScreen('d4')">← Back to Import</button></div>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card teal"><div class="label">Total Records</div><div class="value">156</div></div>
+    <div class="stat-card green"><div class="label">New Properties Added</div><div class="value">142</div></div>
+    <div class="stat-card yellow"><div class="label">Duplicates Skipped</div><div class="value">12</div></div>
+    <div class="stat-card red"><div class="label">Errors</div><div class="value">2</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title" style="margin-bottom:12px;">Error Details</div>
+    <table>
+      <thead><tr><th>Row</th><th>Issue</th><th>Data</th></tr></thead>
+      <tbody>
+        <tr><td>Row 45</td><td>Missing city field</td><td>1234 Unknown St, , CA 90001</td></tr>
+        <tr><td>Row 112</td><td>Invalid zip code</td><td>567 Pine Ave, Anaheim, CA 0000</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div style="text-align:right;margin-top:16px;">
+    <button class="btn btn-secondary">Fix & Re-import Errors</button>
+    <button class="btn btn-primary" onclick="showScreen('d7')">Continue to Pipeline →</button>
+  </div>
+</div>
+
+<!-- D7: Pipeline Overview -->
+<div class="screen" id="screen-d7">
+  <div class="page-header">
+    <h1>Pipeline</h1>
+  </div>
+
+  <div class="pipeline-bar">
+    <div class="segment" style="flex:5;background:var(--blue)">Imported (142)</div>
+    <div class="segment" style="flex:3;background:var(--teal)">Checked (89)</div>
+    <div class="segment" style="flex:2;background:var(--yellow)">Flagged (52)</div>
+    <div class="segment" style="flex:1.5;background:#7c3aed">Assigned (28)</div>
+    <div class="segment" style="flex:1;background:#be185d">Verified (17)</div>
+    <div class="segment" style="flex:1;background:var(--green)">Reported (19)</div>
+  </div>
+
+  <div class="filter-bar">
+    <select><option>All Stages</option><option>Imported</option><option>Permit Checked</option><option>Flagged</option><option>Assigned</option><option>Verified</option><option>Reported</option></select>
+    <select><option>All Cities</option><option>Los Angeles</option><option>Santa Ana</option><option>Anaheim</option><option>Long Beach</option><option>Irvine</option><option>Torrance</option></select>
+    <input type="text" placeholder="Search by address or LLC...">
+    <input type="date" placeholder="From">
+    <input type="date" placeholder="To">
+  </div>
+
+  <table>
+    <thead><tr><th>Address</th><th>City</th><th>LLC</th><th>Stage</th><th>Last Updated</th><th></th></tr></thead>
+    <tbody>
+      <tr><td class="clickable" onclick="showScreen('d9')">1234 Oak Ave</td><td>Santa Ana</td><td>Pacific Flip Holdings LLC</td><td><span class="badge-status badge-reported">Reported</span></td><td>2 min ago</td><td><span class="clickable" onclick="showScreen('d9')">→</span></td></tr>
+      <tr><td class="clickable" onclick="showScreen('d9')">567 Palm Dr</td><td>Anaheim</td><td>SoCal Reno Group LLC</td><td><span class="badge-status badge-verified">Verified</span></td><td>15 min ago</td><td><span class="clickable" onclick="showScreen('d9')">→</span></td></tr>
+      <tr><td class="clickable" onclick="showScreen('d9')">890 Elm St</td><td>Long Beach</td><td>Pacific Flip Holdings LLC</td><td><span class="badge-status badge-flagged">Flagged</span></td><td>1 hr ago</td><td><span class="clickable" onclick="showScreen('d9')">→</span></td></tr>
+      <tr><td class="clickable" onclick="showScreen('d9')">321 Maple Ln</td><td>Irvine</td><td>Sunrise Property Ventures LLC</td><td><span class="badge-status badge-error">Error</span></td><td>2 hr ago</td><td><span class="clickable" onclick="showScreen('d9')">→</span></td></tr>
+      <tr><td class="clickable" onclick="showScreen('d9')">654 Cedar Blvd</td><td>Torrance</td><td>Golden State Remodel LLC</td><td><span class="badge-status badge-checked">Checked</span></td><td>3 hr ago</td><td><span class="clickable" onclick="showScreen('d9')">→</span></td></tr>
+      <tr><td class="clickable" onclick="showScreen('d9')">987 Birch Way</td><td>Los Angeles</td><td>Westside Flip Co LLC</td><td><span class="badge-status badge-imported">Imported</span></td><td>4 hr ago</td><td><span class="clickable" onclick="showScreen('d9')">→</span></td></tr>
+      <tr><td class="clickable" onclick="showScreen('d9')">246 Walnut St</td><td>Santa Ana</td><td>Pacific Flip Holdings LLC</td><td><span class="badge-status badge-assigned">Assigned</span></td><td>5 hr ago</td><td><span class="clickable" onclick="showScreen('d9')">→</span></td></tr>
+    </tbody>
+  </table>
+  <div style="margin-top:12px;text-align:center;font-size:13px;color:var(--gray-400);">Showing 7 of 347 properties · Page 1 of 50</div>
+</div>
+
+<!-- D8: Pipeline Stage Detail -->
+<div class="screen" id="screen-d8">
+  <div class="page-header">
+    <h1>Flagged Properties <span class="badge-status badge-flagged">52</span></h1>
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="showScreen('d7')">← Back to Pipeline</button>
+      <button class="btn btn-primary">Auto-Assign All to Field Agents</button>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>Address</th><th>City</th><th>LLC</th><th>Import Date</th><th>Permit Check Date</th><th></th></tr></thead>
+    <tbody>
+      <tr><td class="clickable" onclick="showScreen('d9')">890 Elm St</td><td>Long Beach</td><td>Pacific Flip Holdings LLC</td><td>Feb 1</td><td>Feb 2</td><td><button class="btn btn-sm btn-primary">Assign</button></td></tr>
+      <tr><td class="clickable" onclick="showScreen('d9')">111 Vine Ave</td><td>Anaheim</td><td>SoCal Reno Group LLC</td><td>Feb 1</td><td>Feb 2</td><td><button class="btn btn-sm btn-primary">Assign</button></td></tr>
+      <tr><td class="clickable" onclick="showScreen('d9')">222 Rose Dr</td><td>Torrance</td><td>Sunrise Property Ventures LLC</td><td>Feb 1</td><td>Feb 3</td><td><button class="btn btn-sm btn-primary">Assign</button></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- D9: Property Detail -->
+<div class="screen" id="screen-d9">
+  <div class="page-header">
+    <h1>1234 Oak Ave, Santa Ana, CA 92701</h1>
+    <div class="actions"><button class="btn btn-secondary" onclick="showScreen('d7')">← Back</button></div>
+  </div>
+
+  <div class="detail-grid">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px;">Property Information</div>
+      <div class="detail-item"><div class="label">Address</div><div class="value">1234 Oak Ave, Santa Ana, CA 92701</div></div>
+      <div class="detail-item"><div class="label">LLC Owner</div><div class="value clickable" onclick="showScreen('d20')">Pacific Flip Holdings LLC</div></div>
+      <div class="detail-item"><div class="label">Purchase Date</div><div class="value">Jan 15, 2026</div></div>
+      <div class="detail-item"><div class="label">Purchase Price</div><div class="value">$685,000</div></div>
+      <div class="detail-item"><div class="label">Sqft</div><div class="value">1,450</div></div>
+      <div class="detail-item"><div class="label">Bed / Bath</div><div class="value">3 / 2</div></div>
+      <div class="detail-item"><div class="label">Lot Size</div><div class="value">5,200 sqft</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px;">Pipeline Status</div>
+      <div class="detail-item"><div class="label">Current Stage</div><div class="value"><span class="badge-status badge-reported">Reported</span></div></div>
+      <div class="detail-item"><div class="label">Imported</div><div class="value">Feb 1, 2026</div></div>
+      <div class="detail-item"><div class="label">Permit Checked</div><div class="value">Feb 2, 2026 — No permit found</div></div>
+      <div class="detail-item"><div class="label">Flagged</div><div class="value">Feb 2, 2026</div></div>
+      <div class="detail-item"><div class="label">Assigned To</div><div class="value">Mike Torres (Zone: Santa Ana)</div></div>
+      <div class="detail-item"><div class="label">Field Verified</div><div class="value">Feb 4, 2026 — Active construction confirmed</div></div>
+      <div class="detail-item"><div class="label">Reported To</div><div class="value">City of Santa Ana — via Portal — Feb 4, 2026</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="margin-bottom:12px;">Field Verification Evidence</div>
+    <div style="display:flex;gap:12px;">
+      <div style="width:200px;height:150px;background:var(--gray-100);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--gray-400);font-size:12px;">📷 Photo 1</div>
+      <div style="width:200px;height:150px;background:var(--gray-100);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--gray-400);font-size:12px;">📷 Photo 2</div>
+    </div>
+    <div style="margin-top:8px;font-size:13px;color:var(--gray-600);">Agent notes: "Dumpster in driveway, 3 workers on roof. Full tear-off in progress."</div>
+  </div>
+</div>
+
+<!-- D10: Field Assignments Overview -->
+<div class="screen" id="screen-d10">
+  <div class="page-header">
+    <h1>Field Assignments</h1>
+    <div class="actions"><button class="btn btn-primary">+ Configure Zones</button></div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card teal"><div class="label">Total Assigned</div><div class="value">28</div></div>
+    <div class="stat-card yellow"><div class="label">Pending Verification</div><div class="value">16</div></div>
+    <div class="stat-card green"><div class="label">Completed Today</div><div class="value">5</div></div>
+    <div class="stat-card red"><div class="label">Overdue (>48hrs)</div><div class="value">3</div></div>
+  </div>
+
+  <div class="inner-tabs">
+    <div class="inner-tab active" onclick="switchInnerTab(this,'d10-tabs')">By Agent</div>
+    <div class="inner-tab" onclick="switchInnerTab(this,'d10-tabs')">By Zone</div>
+    <div class="inner-tab" onclick="switchInnerTab(this,'d10-tabs')">Map View</div>
+  </div>
+
+  <div class="tab-content active" data-tabgroup="d10-tabs">
+    <table>
+      <thead><tr><th>Agent</th><th>Zone</th><th>Assigned</th><th>Completed</th><th>Pending</th><th>Overdue</th><th></th></tr></thead>
+      <tbody>
+        <tr><td class="clickable" onclick="showScreen('d11')">Mike Torres</td><td>Santa Ana / Anaheim</td><td>8</td><td>5</td><td>2</td><td>1</td><td><span class="clickable" onclick="showScreen('d11')">View →</span></td></tr>
+        <tr><td class="clickable" onclick="showScreen('d11')">Sarah Chen</td><td>Long Beach / Torrance</td><td>7</td><td>4</td><td>2</td><td>1</td><td><span class="clickable" onclick="showScreen('d11')">View →</span></td></tr>
+        <tr><td class="clickable" onclick="showScreen('d11')">David Kim</td><td>Los Angeles</td><td>6</td><td>3</td><td>2</td><td>1</td><td><span class="clickable" onclick="showScreen('d11')">View →</span></td></tr>
+        <tr><td class="clickable" onclick="showScreen('d11')">Ana Rodriguez</td><td>Irvine / Costa Mesa</td><td>7</td><td>5</td><td>2</td><td>0</td><td><span class="clickable" onclick="showScreen('d11')">View →</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tab-content" data-tabgroup="d10-tabs">
+    <table>
+      <thead><tr><th>Zone</th><th>Agent</th><th>Properties</th><th>Coverage</th></tr></thead>
+      <tbody>
+        <tr><td>Santa Ana / Anaheim</td><td>Mike Torres</td><td>8</td><td>2 cities</td></tr>
+        <tr><td>Long Beach / Torrance</td><td>Sarah Chen</td><td>7</td><td>2 cities</td></tr>
+        <tr><td>Los Angeles</td><td>David Kim</td><td>6</td><td>1 city</td></tr>
+        <tr><td>Irvine / Costa Mesa</td><td>Ana Rodriguez</td><td>7</td><td>2 cities</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tab-content" data-tabgroup="d10-tabs">
+    <div class="map-placeholder">🗺️ Map showing all assigned properties color-coded by agent / zone</div>
+  </div>
+</div>
+
+<!-- D11: Agent Detail (Field Assignments) -->
+<div class="screen" id="screen-d11">
+  <div class="page-header">
+    <h1>Mike Torres — Assignments</h1>
+    <div class="actions"><button class="btn btn-secondary" onclick="showScreen('d10')">← Back</button></div>
+  </div>
+  <div style="margin-bottom:16px;font-size:13px;color:var(--gray-500);">Zone: Santa Ana / Anaheim · 8 assigned · 5 completed · 2 pending · 1 overdue</div>
+  <table>
+    <thead><tr><th>Address</th><th>City</th><th>Assigned Date</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      <tr><td class="clickable" onclick="showScreen('d9')">1234 Oak Ave</td><td>Santa Ana</td><td>Feb 2</td><td><span class="badge-status badge-reported">Verified — Active</span></td><td></td></tr>
+      <tr><td class="clickable" onclick="showScreen('d9')">567 Palm Dr</td><td>Anaheim</td><td>Feb 3</td><td><span class="badge-status badge-reported">Verified — No Activity</span></td><td></td></tr>
+      <tr><td>246 Walnut St</td><td>Santa Ana</td><td>Feb 5</td><td><span class="badge-status badge-assigned">Pending</span></td><td><button class="btn btn-sm btn-secondary">Reassign</button></td></tr>
+      <tr><td>789 Date St</td><td>Anaheim</td><td>Feb 1</td><td><span class="badge-status badge-error">Overdue (4 days)</span></td><td><button class="btn btn-sm btn-secondary">Reassign</button></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- D13: City Management - City List -->
+<div class="screen" id="screen-d13">
+  <div class="page-header">
+    <h1>City Management</h1>
+    <div class="actions"><button class="btn btn-primary" onclick="showScreen('d14')">+ Add City</button></div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card teal"><div class="label">Cities Active</div><div class="value">10</div></div>
+    <div class="stat-card green"><div class="label">All Agents Healthy</div><div class="value">7</div></div>
+    <div class="stat-card red"><div class="label">Needs Attention</div><div class="value">3</div></div>
+  </div>
+
+  <table>
+    <thead><tr><th>City</th><th>Permit Agent</th><th>Reporting Agent</th><th>Reporting Method</th><th>Properties</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>Los Angeles</td><td><span class="badge-status badge-active">Active</span></td><td><span class="badge-status badge-active">Active</span></td><td>Portal</td><td>87</td><td><span class="clickable" onclick="showScreen('d14')">Configure →</span></td></tr>
+      <tr><td>Santa Ana</td><td><span class="badge-status badge-active">Active</span></td><td><span class="badge-status badge-active">Active</span></td><td>Email</td><td>52</td><td><span class="clickable" onclick="showScreen('d14')">Configure →</span></td></tr>
+      <tr><td>Anaheim</td><td><span class="badge-status badge-active">Active</span></td><td><span class="badge-status badge-active">Active</span></td><td>Email</td><td>41</td><td><span class="clickable" onclick="showScreen('d14')">Configure →</span></td></tr>
+      <tr><td>Long Beach</td><td><span class="badge-status badge-failing">Failing</span></td><td><span class="badge-status badge-failing">Failing</span></td><td>Portal</td><td>38</td><td><span class="clickable" onclick="showScreen('d14')">Configure →</span></td></tr>
+      <tr><td>Irvine</td><td><span class="badge-status badge-degraded">Degraded</span></td><td><span class="badge-status badge-active">Active</span></td><td>Portal</td><td>35</td><td><span class="clickable" onclick="showScreen('d14')">Configure →</span></td></tr>
+      <tr><td>Torrance</td><td><span class="badge-status badge-active">Active</span></td><td><span class="badge-status badge-active">Active</span></td><td>Email</td><td>29</td><td><span class="clickable" onclick="showScreen('d14')">Configure →</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- D14: Add/Edit City + Agent Config -->
+<div class="screen" id="screen-d14">
+  <div class="page-header">
+    <h1>City Configuration — Los Angeles</h1>
+    <div class="actions"><button class="btn btn-secondary" onclick="showScreen('d13')">← Back</button></div>
+  </div>
+
+  <div class="inner-tabs">
+    <div class="inner-tab active" onclick="switchInnerTab(this,'d14-tabs')">General</div>
+    <div class="inner-tab" onclick="switchInnerTab(this,'d14-tabs')">Permit Check Agent</div>
+    <div class="inner-tab" onclick="switchInnerTab(this,'d14-tabs')">Reporting Agent</div>
+    <div class="inner-tab" onclick="switchInnerTab(this,'d14-tabs')">Test Agents</div>
+  </div>
+
+  <div class="tab-content active" data-tabgroup="d14-tabs">
+    <div class="card">
+      <div class="form-group"><label>City Name</label><input type="text" value="Los Angeles"></div>
+      <div class="form-group"><label>County</label><input type="text" value="Los Angeles County"></div>
+      <div class="form-group"><label>Zip Codes Covered</label><input type="text" value="90001, 90002, 90003, 90004, 90005..."></div>
+      <div class="form-group"><label>Status</label><select><option selected>Active</option><option>Paused</option><option>Disabled</option></select></div>
+      <button class="btn btn-primary">Save</button>
+    </div>
+  </div>
+
+  <div class="tab-content" data-tabgroup="d14-tabs">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">Permit Lookup Configuration</div>
+      <div class="form-group"><label>Permit Lookup URL</label><input type="text" value="https://permits.lacity.org/search"></div>
+      <div class="form-group"><label>Search Method</label><select><option selected>Address Search</option><option>APN Search</option><option>Owner Name Search</option></select></div>
+      <div class="form-group"><label>Address Field Selector</label><input type="text" value="#address-input"></div>
+      <div class="form-group"><label>Search Button Selector</label><input type="text" value="#search-btn"></div>
+      <div class="form-group"><label>"No Permit" Indicator</label><input type="text" value="No records found"></div>
+      <div class="form-group"><label>"Permit Exists" Indicator</label><input type="text" value="Permit #"></div>
+      <div class="form-group"><label>Rate Limit (requests/min)</label><input type="number" value="10"></div>
+      <button class="btn btn-primary">Save Configuration</button>
+    </div>
+  </div>
+
+  <div class="tab-content" data-tabgroup="d14-tabs">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">Violation Reporting Configuration</div>
+      <div class="form-group"><label>Reporting Method</label><select><option selected>Online Portal</option><option>Email</option></select></div>
+      <div class="form-group"><label>Portal URL</label><input type="text" value="https://www.lacity.org/report-code-violation"></div>
+      <div class="form-group"><label>Portal Username</label><input type="text" value="truelegacy_reporter"></div>
+      <div class="form-group"><label>Portal Password</label><input type="password" value="••••••••"></div>
+      <div class="form-group"><label>Required Fields Mapping</label><textarea>address → #violation-address
+description → #violation-description
+type → #violation-type (select: "Construction without permit")</textarea></div>
+      <button class="btn btn-primary">Save Configuration</button>
+    </div>
+  </div>
+
+  <div class="tab-content" data-tabgroup="d14-tabs">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">Test Agents</div>
+      <div class="config-section">
+        <h3>Test Permit Check</h3>
+        <div class="form-group"><label>Test Address</label><input type="text" placeholder="Enter a known address to test..."></div>
+        <button class="btn btn-primary btn-sm">Run Permit Check Test</button>
+        <div style="margin-top:12px;padding:12px;background:var(--green-light);border-radius:6px;font-size:13px;">✅ Test passed — Found permit #BP2025-12345 for 456 Test St</div>
+      </div>
+      <div class="config-section" style="margin-top:16px;">
+        <h3>Test Violation Report</h3>
+        <button class="btn btn-primary btn-sm">Run Dry-Run Report Test</button>
+        <div style="margin-top:12px;padding:12px;background:var(--green-light);border-radius:6px;font-size:13px;">✅ Dry run passed — Portal form validated successfully</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- D18: Agent Detail (Health) -->
+<div class="screen" id="screen-d18">
+  <div class="page-header">
+    <h1>Agent Detail — Long Beach Permit Check</h1>
+    <div class="actions"><button class="btn btn-secondary" onclick="showScreen('d2')">← Back</button><button class="btn btn-primary" onclick="showScreen('d14')">Edit Config</button></div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card red"><div class="label">Status</div><div class="value" style="font-size:18px;">Failing</div></div>
+    <div class="stat-card"><div class="label">Success Rate (7d)</div><div class="value">23%</div></div>
+    <div class="stat-card"><div class="label">Last Success</div><div class="value" style="font-size:16px;">2 hrs ago</div></div>
+    <div class="stat-card"><div class="label">Errors (7d)</div><div class="value">18</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="margin-bottom:12px;">Recent Error Log</div>
+    <table>
+      <thead><tr><th>Time</th><th>Property</th><th>Error</th></tr></thead>
+      <tbody>
+        <tr><td>10:23 AM</td><td>890 Elm St</td><td style="color:var(--red);">Timeout — page did not load within 30s</td></tr>
+        <tr><td>10:18 AM</td><td>334 Pine Ave</td><td style="color:var(--red);">Timeout — page did not load within 30s</td></tr>
+        <tr><td>10:12 AM</td><td>567 Main St</td><td style="color:var(--red);">Timeout — page did not load within 30s</td></tr>
+        <tr><td>9:45 AM</td><td>123 Harbor Blvd</td><td style="color:var(--red);">Element not found — selector #search-btn changed</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="margin-bottom:12px;">Diagnosis</div>
+    <div style="padding:12px;background:var(--yellow-light);border-radius:6px;font-size:13px;">
+      ⚠️ <strong>Likely cause:</strong> Long Beach permit portal appears to be down or has changed its HTML structure. The search button selector (#search-btn) may have been updated. Recommend checking the portal manually and updating the agent configuration.
+    </div>
+  </div>
+</div>
+
+<!-- D19: Repeat Offenders (Phase 2) -->
+<div class="screen" id="screen-d19">
+  <div class="page-header">
+    <h1>Repeat Offenders <span class="phase-badge phase-2">Phase 2</span></h1>
+  </div>
+
+  <div class="filter-bar">
+    <select><option>All Cities</option><option>Los Angeles</option><option>Santa Ana</option></select>
+    <select><option>Flagged 2+ times</option><option>Flagged 3+ times</option><option>Flagged 5+ times</option></select>
+    <input type="text" placeholder="Search LLC name...">
+  </div>
+
+  <table>
+    <thead><tr><th>LLC Name</th><th>Properties Flagged</th><th>Violations Reported</th><th>Cities</th><th>First Seen</th><th></th></tr></thead>
+    <tbody>
+      <tr><td class="clickable" onclick="showScreen('d20')">Pacific Flip Holdings LLC</td><td>12</td><td>9</td><td>LA, Santa Ana, Anaheim</td><td>Oct 2025</td><td><span class="clickable" onclick="showScreen('d20')">View →</span></td></tr>
+      <tr><td class="clickable" onclick="showScreen('d20')">SoCal Reno Group LLC</td><td>8</td><td>6</td><td>Long Beach, Torrance</td><td>Nov 2025</td><td><span class="clickable" onclick="showScreen('d20')">View →</span></td></tr>
+      <tr><td class="clickable" onclick="showScreen('d20')">Sunrise Property Ventures LLC</td><td>7</td><td>5</td><td>Irvine, Anaheim</td><td>Nov 2025</td><td><span class="clickable" onclick="showScreen('d20')">View →</span></td></tr>
+      <tr><td class="clickable" onclick="showScreen('d20')">Golden State Remodel LLC</td><td>5</td><td>4</td><td>LA, Torrance, Glendale</td><td>Dec 2025</td><td><span class="clickable" onclick="showScreen('d20')">View →</span></td></tr>
+      <tr><td class="clickable" onclick="showScreen('d20')">Westside Flip Co LLC</td><td>3</td><td>2</td><td>LA</td><td>Jan 2026</td><td><span class="clickable" onclick="showScreen('d20')">View →</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- D20: LLC Detail (Phase 2) -->
+<div class="screen" id="screen-d20">
+  <div class="page-header">
+    <h1>Pacific Flip Holdings LLC</h1>
+    <div class="actions"><button class="btn btn-secondary" onclick="showScreen('d19')">← Back</button></div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card red"><div class="label">Properties Flagged</div><div class="value">12</div></div>
+    <div class="stat-card yellow"><div class="label">Violations Reported</div><div class="value">9</div></div>
+    <div class="stat-card blue"><div class="label">Cities Involved</div><div class="value">3</div></div>
+    <div class="stat-card"><div class="label">First Flagged</div><div class="value" style="font-size:16px;">Oct 2025</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="margin-bottom:12px;">All Properties</div>
+    <table>
+      <thead><tr><th>Address</th><th>City</th><th>Purchase Date</th><th>Stage</th><th>Violation Reported</th></tr></thead>
+      <tbody>
+        <tr><td class="clickable" onclick="showScreen('d9')">1234 Oak Ave</td><td>Santa Ana</td><td>Jan 15, 2026</td><td><span class="badge-status badge-reported">Reported</span></td><td>Feb 4, 2026</td></tr>
+        <tr><td class="clickable" onclick="showScreen('d9')">890 Elm St</td><td>Long Beach</td><td>Jan 10, 2026</td><td><span class="badge-status badge-flagged">Flagged</span></td><td>—</td></tr>
+        <tr><td class="clickable" onclick="showScreen('d9')">456 Main St</td><td>Los Angeles</td><td>Dec 20, 2025</td><td><span class="badge-status badge-reported">Reported</span></td><td>Jan 15, 2026</td></tr>
+        <tr><td class="clickable" onclick="showScreen('d9')">789 Harbor Blvd</td><td>Anaheim</td><td>Nov 30, 2025</td><td><span class="badge-status badge-reported">Reported</span></td><td>Dec 22, 2025</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- D21: Reports & Export (Phase 3) -->
+<div class="screen" id="screen-d21">
+  <div class="page-header">
+    <h1>Reports & Export <span class="phase-badge phase-3">Phase 3</span></h1>
+  </div>
+
+  <div class="inner-tabs">
+    <div class="inner-tab active" onclick="switchInnerTab(this,'d21-tabs')">Monthly Summary</div>
+    <div class="inner-tab" onclick="switchInnerTab(this,'d21-tabs')">Export Builder</div>
+  </div>
+
+  <div class="tab-content active" data-tabgroup="d21-tabs">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">February 2026 Summary</div>
+        <div class="actions">
+          <button class="btn btn-secondary btn-sm">📄 Export PDF</button>
+          <button class="btn btn-secondary btn-sm">📊 Export XLSX</button>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card teal"><div class="label">Violations Reported</div><div class="value">19</div></div>
+        <div class="stat-card blue"><div class="label">Properties Processed</div><div class="value">142</div></div>
+        <div class="stat-card green"><div class="label">Cities Active</div><div class="value">10</div></div>
+        <div class="stat-card yellow"><div class="label">Unique LLCs Flagged</div><div class="value">14</div></div>
+      </div>
+      <div class="chart-placeholder">📊 Violations by city — horizontal bar chart</div>
+      <div class="chart-placeholder" style="margin-top:16px;">📈 Pipeline throughput — funnel chart showing conversion at each stage</div>
+    </div>
+  </div>
+
+  <div class="tab-content" data-tabgroup="d21-tabs">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">Custom Data Export</div>
+      <div class="form-group"><label>Data Type</label><select><option>Properties</option><option>Violations</option><option>LLCs</option><option>Audit Log</option></select></div>
+      <div class="form-group"><label>Date Range</label><div style="display:flex;gap:8px;"><input type="date"><input type="date"></div></div>
+      <div class="form-group"><label>Cities</label><select><option>All Cities</option></select></div>
+      <div class="form-group"><label>Format</label><select><option>Excel (.xlsx)</option><option>CSV (.csv)</option><option>PDF Report</option></select></div>
+      <button class="btn btn-primary">Generate Export</button>
+    </div>
+  </div>
+</div>
+
+<!-- D23: Audit Trail -->
+<div class="screen" id="screen-d23">
+  <div class="page-header">
+    <h1>Audit Trail</h1>
+  </div>
+
+  <div class="filter-bar">
+    <input type="text" placeholder="Search by property, city, LLC, or user...">
+    <select><option>All Event Types</option><option>Permit Check</option><option>Field Verification</option><option>Violation Report</option><option>Data Import</option><option>Config Change</option></select>
+    <select><option>All Cities</option></select>
+    <input type="date">
+    <input type="date">
+  </div>
+
+  <table>
+    <thead><tr><th>Timestamp</th><th>Event</th><th>Property</th><th>City</th><th>User / Agent</th><th>Details</th></tr></thead>
+    <tbody>
+      <tr><td>Feb 19, 10:23 AM</td><td><span class="badge-status badge-reported">Report Submitted</span></td><td class="clickable" onclick="showScreen('d9')">1234 Oak Ave</td><td>Santa Ana</td><td>Reporting Agent</td><td class="clickable" onclick="showScreen('d24')">View →</td></tr>
+      <tr><td>Feb 19, 10:15 AM</td><td><span class="badge-status badge-verified">Field Verified</span></td><td class="clickable" onclick="showScreen('d9')">1234 Oak Ave</td><td>Santa Ana</td><td>Mike Torres</td><td class="clickable" onclick="showScreen('d24')">View →</td></tr>
+      <tr><td>Feb 19, 9:45 AM</td><td><span class="badge-status badge-error">Permit Check Error</span></td><td>890 Elm St</td><td>Long Beach</td><td>Permit Agent</td><td class="clickable" onclick="showScreen('d24')">View →</td></tr>
+      <tr><td>Feb 19, 9:30 AM</td><td><span class="badge-status badge-flagged">Property Flagged</span></td><td>567 Palm Dr</td><td>Anaheim</td><td>System</td><td class="clickable" onclick="showScreen('d24')">View →</td></tr>
+      <tr><td>Feb 19, 8:00 AM</td><td><span class="badge-status badge-imported">Data Imported</span></td><td>—</td><td>—</td><td>Paul W.</td><td class="clickable" onclick="showScreen('d24')">View →</td></tr>
+    </tbody>
+  </table>
+  <div style="margin-top:12px;text-align:center;font-size:13px;color:var(--gray-400);">Showing 5 of 1,247 events · Page 1 of 250</div>
+</div>
+
+<!-- D24: Audit Entry Detail -->
+<div class="screen" id="screen-d24">
+  <div class="page-header">
+    <h1>Audit Entry Detail</h1>
+    <div class="actions"><button class="btn btn-secondary" onclick="showScreen('d23')">← Back</button></div>
+  </div>
+  <div class="card">
+    <div class="detail-grid">
+      <div><div class="detail-item"><div class="label">Event Type</div><div class="value"><span class="badge-status badge-reported">Report Submitted</span></div></div></div>
+      <div><div class="detail-item"><div class="label">Timestamp</div><div class="value">Feb 19, 2026 at 10:23:45 AM PST</div></div></div>
+      <div><div class="detail-item"><div class="label">Property</div><div class="value clickable" onclick="showScreen('d9')">1234 Oak Ave, Santa Ana, CA 92701</div></div></div>
+      <div><div class="detail-item"><div class="label">City</div><div class="value">Santa Ana</div></div></div>
+      <div><div class="detail-item"><div class="label">Triggered By</div><div class="value">Reporting Agent (auto)</div></div></div>
+      <div><div class="detail-item"><div class="label">Method</div><div class="value">Portal submission</div></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title" style="margin-bottom:12px;">Submission Details</div>
+    <div style="background:var(--gray-50);padding:12px;border-radius:6px;font-size:13px;font-family:monospace;white-space:pre-wrap;">Portal: https://www.santa-ana.org/code-enforcement/report
+Address: 1234 Oak Ave, Santa Ana, CA 92701
+Type: Construction without permit
+Description: Active construction observed. Workers and dumpsters on site.
+             LLC owner: Pacific Flip Holdings LLC. No building permit on file.
+Submitted: 2026-02-19T10:23:45-08:00
+Confirmation: Ref #SA-2026-00847</div>
+  </div>
+</div>
+
+<!-- D25: User Management -->
+<div class="screen" id="screen-d25">
+  <div class="page-header">
+    <h1>User Management</h1>
+    <div class="actions"><button class="btn btn-primary" onclick="document.getElementById('add-user-modal').classList.add('visible')">+ Add User</button></div>
+  </div>
+
+  <table>
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Zone</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>Paul Williams</td><td>paul@truelegacyhomes.com</td><td>Executive</td><td>—</td><td><span class="badge-status badge-active">Active</span></td><td><span class="clickable" onclick="showScreen('d26')">Edit</span></td></tr>
+      <tr><td>Jessica Nguyen</td><td>jessica@truelegacyhomes.com</td><td>Operations Manager</td><td>—</td><td><span class="badge-status badge-active">Active</span></td><td><span class="clickable" onclick="showScreen('d26')">Edit</span></td></tr>
+      <tr><td>Mike Torres</td><td>mike@truelegacyhomes.com</td><td>Field Agent</td><td>Santa Ana / Anaheim</td><td><span class="badge-status badge-active">Active</span></td><td><span class="clickable" onclick="showScreen('d26')">Edit</span></td></tr>
+      <tr><td>Sarah Chen</td><td>sarah@truelegacyhomes.com</td><td>Field Agent</td><td>Long Beach / Torrance</td><td><span class="badge-status badge-active">Active</span></td><td><span class="clickable" onclick="showScreen('d26')">Edit</span></td></tr>
+      <tr><td>David Kim</td><td>david@truelegacyhomes.com</td><td>Field Agent</td><td>Los Angeles</td><td><span class="badge-status badge-active">Active</span></td><td><span class="clickable" onclick="showScreen('d26')">Edit</span></td></tr>
+      <tr><td>Ana Rodriguez</td><td>ana@truelegacyhomes.com</td><td>Field Agent</td><td>Irvine / Costa Mesa</td><td><span class="badge-status badge-active">Active</span></td><td><span class="clickable" onclick="showScreen('d26')">Edit</span></td></tr>
+      <tr><td>James Park</td><td>james@truelegacyhomes.com</td><td>System Admin</td><td>—</td><td><span class="badge-status badge-active">Active</span></td><td><span class="clickable" onclick="showScreen('d26')">Edit</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- D26: Add/Edit User -->
+<div class="screen" id="screen-d26">
+  <div class="page-header">
+    <h1>Edit User — Mike Torres</h1>
+    <div class="actions"><button class="btn btn-secondary" onclick="showScreen('d25')">← Back</button></div>
+  </div>
+  <div class="card" style="max-width:500px;">
+    <div class="form-group"><label>Full Name</label><input type="text" value="Mike Torres"></div>
+    <div class="form-group"><label>Email</label><input type="email" value="mike@truelegacyhomes.com"></div>
+    <div class="form-group"><label>Role</label><select><option>Operations Manager</option><option selected>Field Agent</option><option>System Admin</option><option>Executive</option></select></div>
+    <div class="form-group"><label>Geographic Zone</label><select><option selected>Santa Ana / Anaheim</option><option>Long Beach / Torrance</option><option>Los Angeles</option><option>Irvine / Costa Mesa</option></select></div>
+    <div class="form-group"><label>Status</label><select><option selected>Active</option><option>Deactivated</option></select></div>
+    <div style="display:flex;gap:8px;margin-top:20px;">
+      <button class="btn btn-primary">Save Changes</button>
+      <button class="btn btn-danger">Deactivate User</button>
+    </div>
+  </div>
+</div>
+
+<!-- D27: Settings -->
+<div class="screen" id="screen-d27">
+  <div class="page-header"><h1>Settings</h1></div>
+  <div class="card" style="max-width:500px;">
+    <div class="card-title" style="margin-bottom:16px;">Profile</div>
+    <div class="form-group"><label>Name</label><input type="text" value="Paul Williams"></div>
+    <div class="form-group"><label>Email</label><input type="email" value="paul@truelegacyhomes.com"></div>
+    <div class="form-group"><label>Notification Preferences</label>
+      <div style="font-size:13px;margin-top:8px;">
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:6px;cursor:pointer;"><input type="checkbox" checked> Agent failure alerts</label>
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:6px;cursor:pointer;"><input type="checkbox" checked> Overdue field assignments</label>
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:6px;cursor:pointer;"><input type="checkbox" checked> Import completion</label>
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:6px;cursor:pointer;"><input type="checkbox"> Daily pipeline summary</label>
+      </div>
+    </div>
+    <button class="btn btn-primary">Save Settings</button>
+  </div>
+</div>
+
+</div><!-- end main-content -->
+</div><!-- end desktop-layout -->
+</div><!-- end desktop interface -->
+
+<!-- ==================== MOBILE INTERFACE ==================== -->
+<div class="interface" id="mobile-interface">
+<div style="padding-top:16px;">
+<div class="mobile-container">
+
+  <!-- Mobile Header -->
+  <div class="mobile-header" id="mobile-header">
+    <h2 id="mobile-title">My Assignments</h2>
+  </div>
+
+  <!-- Mobile Body -->
+  <div class="mobile-body">
+
+    <!-- M1: Assignment List -->
+    <div class="mobile-screen active" id="mscreen-m1">
+      <div style="font-size:12px;color:var(--gray-500);margin-bottom:12px;">Today · 6 properties assigned</div>
+
+      <div class="mobile-card" onclick="showMobileScreen('m2')">
+        <div style="display:flex;justify-content:space-between;align-items:start;">
+          <div class="address">1234 Oak Ave</div>
+          <span class="badge-status badge-assigned">Pending</span>
+        </div>
+        <div class="meta">Santa Ana, CA 92701 · 0.8 mi away</div>
+        <div class="llc">Pacific Flip Holdings LLC</div>
+        <div class="meta" style="margin-top:4px;">3 bd / 2 ba · 1,450 sqft</div>
+      </div>
+
+      <div class="mobile-card" onclick="showMobileScreen('m2')">
+        <div style="display:flex;justify-content:space-between;align-items:start;">
+          <div class="address">567 Palm Dr</div>
+          <span class="badge-status badge-assigned">Pending</span>
+        </div>
+        <div class="meta">Anaheim, CA 92801 · 3.2 mi away</div>
+        <div class="llc">SoCal Reno Group LLC</div>
+        <div class="meta" style="margin-top:4px;">4 bd / 3 ba · 2,100 sqft</div>
+      </div>
+
+      <div class="mobile-card" onclick="showMobileScreen('m2')">
+        <div style="display:flex;justify-content:space-between;align-items:start;">
+          <div class="address">890 Elm St</div>
+          <span class="badge-status badge-assigned">Pending</span>
+        </div>
+        <div class="meta">Anaheim, CA 92805 · 4.1 mi away</div>
+        <div class="llc">Sunrise Property Ventures LLC</div>
+        <div class="meta" style="margin-top:4px;">3 bd / 2 ba · 1,680 sqft</div>
+      </div>
+
+      <div class="mobile-card" style="opacity:.5;">
+        <div style="display:flex;justify-content:space-between;align-items:start;">
+          <div class="address">246 Walnut St</div>
+          <span class="badge-status badge-active">Done</span>
+        </div>
+        <div class="meta">Santa Ana, CA 92703 · Completed at 9:15 AM</div>
+        <div class="llc">Pacific Flip Holdings LLC</div>
+      </div>
+    </div>
+
+    <!-- M2: Property Detail -->
+    <div class="mobile-screen" id="mscreen-m2">
+      <div style="margin-bottom:12px;"><span class="clickable" onclick="showMobileScreen('m1')" style="font-size:13px;">← Back to assignments</span></div>
+      <div style="font-size:18px;font-weight:700;margin-bottom:4px;">1234 Oak Ave</div>
+      <div style="font-size:14px;color:var(--gray-500);margin-bottom:16px;">Santa Ana, CA 92701</div>
+
+      <div class="mobile-detail-row"><div class="label">LLC Owner</div><div class="val">Pacific Flip Holdings LLC</div></div>
+      <div class="mobile-detail-row"><div class="label">Beds / Baths</div><div class="val">3 / 2</div></div>
+      <div class="mobile-detail-row"><div class="label">Sqft</div><div class="val">1,450</div></div>
+      <div class="mobile-detail-row"><div class="label">Lot Size</div><div class="val">5,200 sqft</div></div>
+      <div class="mobile-detail-row"><div class="label">Permit Status</div><div class="val" style="color:var(--red);font-weight:600;">No Permit Found</div></div>
+
+      <div style="margin-top:20px;">
+        <button class="mobile-btn mobile-btn-red" onclick="showMobileScreen('m3')">🚧 Active Construction</button>
+        <button class="mobile-btn mobile-btn-green" onclick="showMobileScreen('m4')">✅ No Activity</button>
+      </div>
+    </div>
+
+    <!-- M3: Confirm Active Construction -->
+    <div class="mobile-screen" id="mscreen-m3">
+      <div style="margin-bottom:12px;"><span class="clickable" onclick="showMobileScreen('m2')" style="font-size:13px;">← Back</span></div>
+      <div style="font-size:16px;font-weight:700;margin-bottom:4px;">Confirm Active Construction</div>
+      <div style="font-size:13px;color:var(--gray-500);margin-bottom:16px;">1234 Oak Ave, Santa Ana</div>
+
+      <div class="photo-upload-area">📷 Tap to take photo or upload<br><span style="font-size:11px;">Optional but recommended</span></div>
+
+      <div style="margin-bottom:16px;">
+        <label style="font-size:12px;font-weight:600;color:var(--gray-600);display:block;margin-bottom:4px;">Notes (optional)</label>
+        <textarea style="width:100%;padding:10px;border:1px solid var(--gray-300);border-radius:8px;font-size:14px;min-height:80px;resize:vertical;" placeholder="e.g., Dumpster in driveway, workers on roof..."></textarea>
+      </div>
+
+      <button class="mobile-btn mobile-btn-teal" onclick="showMobileScreen('m1')">Submit Verification</button>
+    </div>
+
+    <!-- M4: Confirm No Activity -->
+    <div class="mobile-screen" id="mscreen-m4">
+      <div style="margin-bottom:12px;"><span class="clickable" onclick="showMobileScreen('m2')" style="font-size:13px;">← Back</span></div>
+      <div style="font-size:16px;font-weight:700;margin-bottom:4px;">Confirm No Activity</div>
+      <div style="font-size:13px;color:var(--gray-500);margin-bottom:16px;">1234 Oak Ave, Santa Ana</div>
+
+      <div style="text-align:center;padding:24px;margin-bottom:16px;">
+        <div style="font-size:48px;margin-bottom:8px;">✅</div>
+        <div style="font-size:14px;color:var(--gray-600);">No visible construction activity, workers, or dumpsters observed at this property.</div>
+      </div>
+
+      <button class="mobile-btn mobile-btn-teal" onclick="showMobileScreen('m1')">Confirm & Submit</button>
+    </div>
+
+    <!-- M5: Map View -->
+    <div class="mobile-screen" id="mscreen-m5">
+      <div class="mobile-map">🗺️ Map showing assigned properties<br>with pins and route suggestions<br><br>🔴 Pending (3) · 🟢 Completed (1)</div>
+      <div style="margin-top:12px;">
+        <div class="mobile-card" onclick="showMobileScreen('m2')">
+          <div class="address" style="font-size:13px;">1234 Oak Ave · 0.8 mi</div>
+          <div class="meta">Santa Ana · Pending</div>
+        </div>
+        <div class="mobile-card" onclick="showMobileScreen('m2')">
+          <div class="address" style="font-size:13px;">567 Palm Dr · 3.2 mi</div>
+          <div class="meta">Anaheim · Pending</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- M6: History -->
+    <div class="mobile-screen" id="mscreen-m6">
+      <div style="font-size:12px;color:var(--gray-500);margin-bottom:12px;">Verification History</div>
+
+      <div style="font-size:13px;font-weight:600;margin-bottom:8px;color:var(--gray-600);">Today</div>
+      <div class="mobile-card">
+        <div style="display:flex;justify-content:space-between;">
+          <div class="address" style="font-size:13px;">246 Walnut St</div>
+          <span class="badge-status badge-reported" style="font-size:10px;">Active</span>
+        </div>
+        <div class="meta">Santa Ana · Verified at 9:15 AM</div>
+      </div>
+
+      <div style="font-size:13px;font-weight:600;margin-bottom:8px;margin-top:16px;color:var(--gray-600);">Yesterday</div>
+      <div class="mobile-card">
+        <div style="display:flex;justify-content:space-between;">
+          <div class="address" style="font-size:13px;">789 Date St</div>
+          <span class="badge-status badge-active" style="font-size:10px;">No Activity</span>
+        </div>
+        <div class="meta">Anaheim · Verified at 2:30 PM</div>
+      </div>
+      <div class="mobile-card">
+        <div style="display:flex;justify-content:space-between;">
+          <div class="address" style="font-size:13px;">333 Fig Ave</div>
+          <span class="badge-status badge-reported" style="font-size:10px;">Active</span>
+        </div>
+        <div class="meta">Santa Ana · Verified at 11:45 AM</div>
+      </div>
+    </div>
+
+    <!-- M7: Daily Summary -->
+    <div class="mobile-screen" id="mscreen-m7">
+      <div style="font-size:12px;color:var(--gray-500);margin-bottom:12px;">Today's Summary</div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
+        <div class="mobile-summary-card"><div class="big-num">6</div><div class="label">Assigned</div></div>
+        <div class="mobile-summary-card"><div class="big-num">4</div><div class="label">Completed</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
+        <div class="mobile-summary-card"><div class="big-num" style="color:var(--red);">2</div><div class="label">Active Construction</div></div>
+        <div class="mobile-summary-card"><div class="big-num" style="color:var(--green);">2</div><div class="label">No Activity</div></div>
+      </div>
+
+      <div class="card" style="border:1px solid var(--gray-200);">
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px;">Remaining</div>
+        <div class="mobile-card" onclick="showMobileScreen('m2')" style="margin-bottom:4px;">
+          <div class="address" style="font-size:13px;">567 Palm Dr</div>
+          <div class="meta">Anaheim · 3.2 mi</div>
+        </div>
+        <div class="mobile-card" onclick="showMobileScreen('m2')" style="margin-bottom:0;">
+          <div class="address" style="font-size:13px;">890 Elm St</div>
+          <div class="meta">Anaheim · 4.1 mi</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end mobile-body -->
+
+  <!-- Mobile Bottom Tabs -->
+  <div class="mobile-tabs">
+    <div class="mobile-tab active" onclick="switchMobileTab('m1', this)">
+      <span class="icon">📋</span>Assignments
+    </div>
+    <div class="mobile-tab" onclick="switchMobileTab('m5', this)">
+      <span class="icon">🗺️</span>Map
+    </div>
+    <div class="mobile-tab" onclick="switchMobileTab('m6', this)">
+      <span class="icon">📜</span>History
+    </div>
+    <div class="mobile-tab" onclick="switchMobileTab('m7', this)">
+      <span class="icon">📊</span>Summary
+    </div>
+  </div>
+
+</div><!-- end mobile-container -->
+</div>
+</div><!-- end mobile interface -->
+
+<!-- Add User Modal -->
+<div class="modal-overlay" id="add-user-modal">
+  <div class="modal">
+    <h2>Add New User</h2>
+    <div class="form-group"><label>Full Name</label><input type="text" placeholder="Enter full name"></div>
+    <div class="form-group"><label>Email</label><input type="email" placeholder="name@truelegacyhomes.com"></div>
+    <div class="form-group"><label>Role</label><select><option>Operations Manager</option><option>Field Agent</option><option>System Admin</option><option>Executive</option></select></div>
+    <div class="form-group"><label>Geographic Zone (Field Agents only)</label><select><option>N/A</option><option>Santa Ana / Anaheim</option><option>Long Beach / Torrance</option><option>Los Angeles</option><option>Irvine / Costa Mesa</option></select></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="document.getElementById('add-user-modal').classList.remove('visible')">Cancel</button>
+      <button class="btn btn-primary" onclick="document.getElementById('add-user-modal').classList.remove('visible')">Send Invite</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Interface switching
+function switchInterface(type) {
+  document.querySelectorAll('.interface').forEach(i => i.classList.remove('active'));
+  document.querySelectorAll('.proto-nav .tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(type + '-interface').classList.add('active');
+  event.target.classList.add('active');
+}
+
+// Desktop screen navigation
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  document.querySelectorAll('#sidebar-nav a').forEach(a => a.classList.remove('active'));
+  const navLink = document.querySelector('#sidebar-nav a[data-screen="' + id + '"]');
+  if (navLink) navLink.classList.add('active');
+}
+
+// Role switching
+function switchRole(role) {
+  const roleMap = { ops: 'Operations Manager', admin: 'System Admin', exec: 'Executive' };
+  document.getElementById('current-role-label').textContent = roleMap[role];
+
+  document.querySelectorAll('#sidebar-nav a[data-roles]').forEach(link => {
+    const roles = link.dataset.roles.split(',');
+    link.style.display = roles.includes(role) ? 'flex' : 'none';
+  });
+
+  // Show first visible screen for the role
+  const firstVisible = document.querySelector('#sidebar-nav a[data-roles*="' + role + '"]');
+  if (firstVisible) {
+    showScreen(firstVisible.dataset.screen);
+  }
+}
+
+// Inner tabs
+function switchInnerTab(clickedTab, tabGroup) {
+  const parent = clickedTab.parentElement;
+  parent.querySelectorAll('.inner-tab').forEach(t => t.classList.remove('active'));
+  clickedTab.classList.add('active');
+
+  const index = Array.from(parent.children).indexOf(clickedTab);
+  const contents = document.querySelectorAll('.tab-content[data-tabgroup="' + tabGroup + '"]');
+  contents.forEach(c => c.classList.remove('active'));
+  if (contents[index]) contents[index].classList.add('active');
+}
+
+// Mobile screen navigation
+function showMobileScreen(id) {
+  document.querySelectorAll('.mobile-screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('mscreen-' + id).classList.add('active');
+
+  const titles = { m1:'My Assignments', m2:'Property Detail', m3:'Verify — Active', m4:'Verify — No Activity', m5:'Map View', m6:'History', m7:'Daily Summary' };
+  document.getElementById('mobile-title').textContent = titles[id] || 'Permit Tracker';
+}
+
+function switchMobileTab(screenId, tab) {
+  document.querySelectorAll('.mobile-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  showMobileScreen(screenId);
+}
+
+// Initialize role view
+switchRole('ops');
+</script>
+</body>
+</html>

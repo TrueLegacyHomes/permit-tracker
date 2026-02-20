@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Permit Tracker — Product Specification</title>
+<style>
+:root{--teal:#0d9488;--teal-dark:#0f766e;--teal-50:#f0fdfa;--teal-100:#ccfbf1;--g50:#f9fafb;--g100:#f3f4f6;--g200:#e5e7eb;--g300:#d1d5db;--g400:#9ca3af;--g500:#6b7280;--g600:#4b5563;--g700:#374151;--g800:#1f2937;--g900:#111827;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--g50);color:var(--g800);}
+.top-bar{background:var(--teal-dark);color:#fff;padding:16px 32px;position:sticky;top:0;z-index:100;}
+.top-bar h1{font-size:18px;font-weight:700;}
+.top-bar .sub{font-size:12px;color:var(--teal-100);margin-top:2px;}
+.tabs{display:flex;background:#fff;border-bottom:2px solid var(--g200);padding:0 32px;position:sticky;top:52px;z-index:99;flex-wrap:wrap;}
+.tab{padding:12px 16px;font-size:13px;color:var(--g500);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;white-space:nowrap;}
+.tab:hover{color:var(--g700);}
+.tab.active{color:var(--teal);border-bottom-color:var(--teal);font-weight:600;}
+.container{max-width:900px;margin:0 auto;padding:32px;}
+.section{display:none;}
+.section.active{display:block;}
+h2{font-size:22px;font-weight:700;margin-bottom:20px;color:var(--g900);border-bottom:3px solid var(--teal);padding-bottom:8px;display:inline-block;}
+h3{font-size:16px;font-weight:600;margin:24px 0 12px;color:var(--g800);}
+p{font-size:14px;line-height:1.7;color:var(--g700);margin-bottom:16px;}
+.card{background:#fff;border:1px solid var(--g200);border-radius:8px;padding:20px;margin-bottom:16px;}
+table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:13px;}
+th{text-align:left;padding:10px 12px;background:var(--g50);border-bottom:2px solid var(--g200);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--g500);}
+td{padding:10px 12px;border-bottom:1px solid var(--g100);vertical-align:top;}
+tr:hover{background:var(--g50);}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;}
+.p1{background:var(--teal-100);color:var(--teal-dark);}
+.p2{background:#ddd6fe;color:#6d28d9;}
+.p3{background:#fce7f3;color:#be185d;}
+.highlight{background:var(--teal-50);border:1px solid var(--teal-100);border-radius:8px;padding:16px;margin:16px 0;}
+.story{background:var(--g50);border-left:3px solid var(--teal);padding:8px 12px;margin-bottom:8px;font-size:13px;border-radius:0 4px 4px 0;}
+.non-goal{background:#fef2f2;border-left:3px solid #ef4444;padding:8px 12px;margin-bottom:8px;font-size:13px;border-radius:0 4px 4px 0;}
+.metric{display:inline-block;background:var(--teal-50);border:1px solid var(--teal-100);padding:4px 10px;border-radius:12px;font-size:11px;color:var(--teal-dark);font-weight:600;margin:2px;}
+ul{margin:8px 0 16px 20px;}
+li{font-size:14px;line-height:1.6;margin-bottom:4px;}
+</style>
+</head>
+<body>
+<div class="top-bar">
+<h1>Permit Tracker — Product Specification</h1>
+<div class="sub">True Legacy Homes · Sections 1–6 · v1.0</div>
+</div>
+<div class="tabs" id="tab-bar">
+<div class="tab active" onclick="showSection(0,this)">1. Problem</div>
+<div class="tab" onclick="showSection(1,this)">2. User Types</div>
+<div class="tab" onclick="showSection(2,this)">3. Goals</div>
+<div class="tab" onclick="showSection(3,this)">4. Non-Goals</div>
+<div class="tab" onclick="showSection(4,this)">5. User Stories</div>
+<div class="tab" onclick="showSection(5,this)">6. Roadmap</div>
+</div>
+<div class="container">
+
+<!-- SECTION 1 -->
+<div class="section active">
+<h2>1. Problem Statement</h2>
+
+<h3>Data Acquisition & Identification</h3>
+<p>True Legacy Homes operates in a SoCal market saturated with LLC-based flippers buying properties and renovating them without pulling permits. Today, the company receives a monthly Excel file from its title company containing LLC property purchases — address, city, zip, LLC name, and basic property characteristics. But that data just sits there. There's no system to automatically cross-reference these purchases against city permit records to identify which LLCs are doing unpermitted work. The opportunity to catch violations in real time is lost to manual inaction.</p>
+
+<h3>Permit Verification at Scale</h3>
+<p>SoCal spans roughly 50 cities, each with its own permit lookup system — different websites, different search interfaces, different data formats. Manually checking even one city's records is tedious. Checking 50 is operationally impossible without automation. The core challenge is building intelligent agents that can navigate these varied systems, query by property address, and return a clear yes/no on whether a permit exists. This has to work reliably across cities that may change their interfaces, go offline, or require different search parameters.</p>
+
+<h3>Field Verification Workflow</h3>
+<p>When a property shows up as LLC-owned with no permit on file, someone needs to physically confirm whether construction is actually happening. This is a simple binary check — are there workers or dumpsters on site? But without a system to assign properties to field agents, capture their findings, and feed results back into the pipeline, this step becomes a bottleneck. The system needs a clean handoff between "flagged by automation" and "verified by a human."</p>
+
+<h3>Violation Reporting Across Jurisdictions</h3>
+<p>Once a violation is confirmed, it has to be reported to the correct city — and every city handles reports differently. Some have online portals, others accept email. Each has its own required information, formatting, and submission process. Doing this manually for dozens of properties across dozens of cities is slow, inconsistent, and easy to drop. Automated reporting agents need to understand each city's specific channel and format, then submit without human intervention.</p>
+
+<h3>Operational Visibility</h3>
+<p>Without a centralized system, there's no way to answer basic questions: How many properties are in the pipeline? How many violations were reported this month? Which cities are we covering? Which LLCs are repeat offenders? The lack of a single dashboard means leadership has no visibility into the operation's effectiveness or scale.</p>
+
+<div class="highlight">
+<h3 style="margin-top:0;">Business Opportunity</h3>
+<p style="margin-bottom:0;">This system turns a reactive, manual process into a scalable enforcement engine. By automating permit checks and violation reporting, True Legacy Homes can systematically hold competitors accountable for cutting corners — leveling the playing field for builders who do things right. The 10-city MVP proves the model; the 50-city buildout makes it a persistent competitive advantage across the entire SoCal market.</p>
+</div>
+</div>
+
+<!-- SECTION 2 -->
+<div class="section">
+<h2>2. User Types</h2>
+
+<h3>Primary Users</h3>
+<div class="card">
+<table>
+<tr><th>User Type</th><th>Description</th><th>Key Goals</th></tr>
+<tr><td><strong>Operations Managers</strong></td><td>Multiple managers overseeing the violation tracking pipeline — importing data, monitoring agent performance, reviewing flagged properties, assigning field work, and tracking reporting completion.</td><td>Full pipeline visibility, system reliability, throughput metrics</td></tr>
+<tr><td><strong>Field Agents</strong></td><td>Multiple drivers visiting flagged properties to visually confirm active construction (workers, dumpsters). Need a simple mobile-friendly interface to receive assignments and log yes/no findings with optional photos.</td><td>Quick assignments, easy logging, minimal friction</td></tr>
+</table>
+</div>
+
+<h3>Ecosystem Users</h3>
+<div class="card">
+<table>
+<tr><th>User Type</th><th>Description</th><th>Key Goals</th></tr>
+<tr><td><strong>System Admins</strong></td><td>Multiple admins configuring and maintaining city-specific agents — permit lookup URLs, reporting portal credentials, email templates. Add new cities as coverage expands.</td><td>Easy city onboarding, agent health monitoring</td></tr>
+<tr><td><strong>Executives</strong></td><td>Multiple leaders reviewing high-level metrics — violations reported, city coverage, repeat offender patterns. Don't interact with the day-to-day pipeline.</td><td>Dashboard-level visibility, ROI justification</td></tr>
+</table>
+</div>
+</div>
+
+<!-- SECTION 3 -->
+<div class="section">
+<h2>3. Goals</h2>
+
+<h3>Operations Managers</h3>
+<div class="card">
+<ol>
+<li><strong>Import & process title company data with minimal effort</strong> — Upload the monthly Excel file and have the system automatically parse, deduplicate, and queue properties for permit checks.</li>
+<li><strong>Monitor the full pipeline at a glance</strong> — See how many properties are at each stage across all active cities.</li>
+<li><strong>Assign and manage field verification efficiently</strong> — Route flagged properties to available field agents by geography, track assignment status.</li>
+<li><strong>Ensure reporting completeness</strong> — Confirm that every verified violation gets reported to the correct city.</li>
+<li><strong>Identify system issues quickly</strong> — Know immediately when a permit-check agent fails or a city portal changes.</li>
+<li><strong>Manage users and permissions</strong> — Add or remove team members, assign roles, control access.</li>
+<li><strong>Export data and generate reports</strong> — Pull filtered data exports and generate summary reports.</li>
+</ol>
+<div style="margin-top:12px;"><span class="metric">Pipeline throughput / month</span><span class="metric">Reporting completion rate</span><span class="metric">Avg time: import → report</span></div>
+</div>
+
+<h3>Field Agents</h3>
+<div class="card">
+<ol>
+<li><strong>Receive clear, location-based assignments</strong> — Get a list of flagged properties organized by geography.</li>
+<li><strong>Log findings fast</strong> — Mark properties in a few taps with optional photo upload.</li>
+<li><strong>Stay current without manual syncing</strong> — See new assignments as they're added.</li>
+<li><strong>See assigned properties on a map</strong> — View properties geographically to plan efficient drive routes.</li>
+</ol>
+<div style="margin-top:12px;"><span class="metric">Properties verified / agent / day</span><span class="metric">Time: assignment → verification</span></div>
+</div>
+
+<h3>System Admins</h3>
+<div class="card">
+<ol>
+<li><strong>Onboard new cities quickly</strong> — Add a new city's permit lookup and reporting channel with minimal configuration.</li>
+<li><strong>Monitor agent health across all cities</strong> — See which agents are working, failing, and why.</li>
+<li><strong>Handle city system changes without downtime</strong> — Update agent configuration quickly when portals change.</li>
+<li><strong>Manage credentials and access securely</strong> — Store and rotate portal logins and API keys centrally.</li>
+<li><strong>Access a full audit trail</strong> — See a complete log of every action for accountability and troubleshooting.</li>
+</ol>
+<div style="margin-top:12px;"><span class="metric">Time to onboard new city</span><span class="metric">Agent uptime %</span><span class="metric">Mean time to resolve failures</span></div>
+</div>
+
+<h3>Executives</h3>
+<div class="card">
+<ol>
+<li><strong>See the big picture without digging into details</strong> — View high-level dashboards showing violations, coverage, and trends.</li>
+<li><strong>Identify repeat offenders</strong> — See which LLCs are flagged most frequently across properties and cities.</li>
+<li><strong>Measure ROI and impact</strong> — Understand how many violations the system catches and how that scales.</li>
+<li><strong>Export and share summary reports</strong> — Pull high-level reports for leadership meetings.</li>
+</ol>
+<div style="margin-top:12px;"><span class="metric">Monthly violations reported</span><span class="metric">Unique LLCs flagged</span><span class="metric">City coverage growth</span></div>
+</div>
+</div>
+
+<!-- SECTION 4 -->
+<div class="section">
+<h2>4. Non-Goals</h2>
+
+<h3>General Platform Boundaries</h3>
+<p>This system is an internal enforcement tool, not a public-facing product. It does not generate revenue directly, does not serve external customers, and is not designed for resale. It is not a general-purpose real estate analytics platform — it exists for one purpose: catching and reporting unpermitted construction by LLC-owned properties.</p>
+
+<h3>Operations Managers</h3>
+<div class="non-goal">Does not manage True Legacy Homes' own permits or construction projects. Only tracks competitor violations.</div>
+<div class="non-goal">Does not replace the title company relationship — ingests their data, doesn't source property data independently.</div>
+<div class="non-goal">Does not automate the decision to report — field verification step remains human.</div>
+
+<h3>Field Agents</h3>
+<div class="non-goal">Field agents are not inspectors. They confirm whether active work is visible — not assessing type, quality, or severity.</div>
+<div class="non-goal">Does not provide turn-by-turn driving navigation. Map views help with route planning, but it's not a GPS app.</div>
+<div class="non-goal">Field agents don't interact with property owners, tenants, or workers on site.</div>
+
+<h3>System Admins</h3>
+<div class="non-goal">Admins configure city agents but do not build them from scratch. Agents should be templated and configurable.</div>
+<div class="non-goal">Does not reverse-engineer or bypass city portal security — interacts with public-facing systems like a human would.</div>
+<div class="non-goal">Admins are not responsible for verifying data accuracy from the title company.</div>
+
+<h3>Executives</h3>
+<div class="non-goal">Executives do not manage the pipeline or make operational decisions. Their access is read-only.</div>
+<div class="non-goal">Does not track city enforcement outcomes (stop-work orders, fines). Reporting is the endpoint.</div>
+<div class="non-goal">Does not provide legal advice or assess liability risk.</div>
+</div>
+
+<!-- SECTION 5 -->
+<div class="section">
+<h2>5. User Stories by Feature Area</h2>
+
+<h3>Feature Area A: Data Import & Processing</h3>
+<div class="story">As an <strong>Operations Manager</strong>, I want to upload the monthly Excel file from the title company so that new LLC property purchases are ingested into the system.</div>
+<div class="story">As an <strong>Operations Manager</strong>, I want the system to automatically parse, validate, and deduplicate records so that I don't have to clean data manually.</div>
+<div class="story">As an <strong>Operations Manager</strong>, I want to see a summary of each import (new records, duplicates skipped, errors) so that I can confirm the data loaded correctly.</div>
+<div class="story">As a <strong>System Admin</strong>, I want to configure the expected file format and column mappings so that the system can handle minor changes in the title company's Excel layout.</div>
+
+<h3>Feature Area B: Permit Check Agents</h3>
+<div class="story">As an <strong>Operations Manager</strong>, I want the system to automatically check each imported property against its city's permit records so that I don't have to manually search city websites.</div>
+<div class="story">As a <strong>System Admin</strong>, I want to configure a permit-check agent for each city so that new cities can be added without code changes.</div>
+<div class="story">As a <strong>System Admin</strong>, I want to monitor the status and success rate of each city's permit-check agent so that I know immediately when one fails.</div>
+<div class="story">As an <strong>Operations Manager</strong>, I want to see which properties have been checked, which are pending, and which errored out.</div>
+
+<h3>Feature Area C: Property Flagging & Pipeline</h3>
+<div class="story">As an <strong>Operations Manager</strong>, I want properties that are LLC-owned with no permit on file to be automatically flagged for field verification.</div>
+<div class="story">As an <strong>Operations Manager</strong>, I want to view the full pipeline of properties by stage.</div>
+<div class="story">As an <strong>Executive</strong>, I want to see pipeline volume and stage distribution on a dashboard.</div>
+
+<h3>Feature Area D: Field Assignment & Management</h3>
+<div class="story">As an <strong>Operations Manager</strong>, I want to define geographic zones and assign field agents to those zones.</div>
+<div class="story">As an <strong>Operations Manager</strong>, I want flagged properties to be automatically assigned to the correct field agent based on their zone.</div>
+<div class="story">As an <strong>Operations Manager</strong>, I want to manually reassign or rebalance properties when needed.</div>
+<div class="story">As an <strong>Operations Manager</strong>, I want to see which assignments are pending, in progress, and completed.</div>
+<div class="story">As a <strong>Field Agent</strong>, I want to receive my assigned properties automatically with addresses and basic property details.</div>
+<div class="story">As a <strong>Field Agent</strong>, I want to see my assignments on a map so that I can plan an efficient route.</div>
+
+<h3>Feature Area E: Field Verification Logging</h3>
+<div class="story">As a <strong>Field Agent</strong>, I want to mark a property as "active construction" or "no activity" in a few taps.</div>
+<div class="story">As a <strong>Field Agent</strong>, I want to optionally upload a photo when marking active construction.</div>
+<div class="story">As an <strong>Operations Manager</strong>, I want verified results to flow back into the pipeline automatically.</div>
+
+<h3>Feature Area F: Violation Reporting Agents</h3>
+<div class="story">As an <strong>Operations Manager</strong>, I want verified violations to be automatically reported to the correct city through the correct channel.</div>
+<div class="story">As a <strong>System Admin</strong>, I want to configure a reporting agent for each city.</div>
+<div class="story">As a <strong>System Admin</strong>, I want to see the status of every submitted report.</div>
+<div class="story">As an <strong>Operations Manager</strong>, I want a confirmation log showing what was reported, to which city, and when.</div>
+
+<h3>Feature Area G: Dashboards & Analytics</h3>
+<div class="story">As an <strong>Executive</strong>, I want a high-level dashboard showing total violations reported, properties in pipeline, and city coverage.</div>
+<div class="story">As an <strong>Executive</strong>, I want to view trends over time.</div>
+<div class="story">As an <strong>Operations Manager</strong>, I want a pipeline dashboard showing property counts at each stage across all cities.</div>
+<div class="story">As an <strong>Operations Manager</strong>, I want to filter dashboard data by city, date range, and status.</div>
+
+<h3>Feature Area H: Repeat Offender Tracking</h3>
+<div class="story">As an <strong>Executive</strong>, I want to see which LLCs have been flagged multiple times across different properties.</div>
+<div class="story">As an <strong>Operations Manager</strong>, I want to see an LLC's full history.</div>
+
+<h3>Feature Area I: Reporting & Data Export</h3>
+<div class="story">As an <strong>Operations Manager</strong>, I want to export filtered property data as a spreadsheet.</div>
+<div class="story">As an <strong>Executive</strong>, I want to generate a monthly summary report as a PDF.</div>
+<div class="story">As an <strong>Executive</strong>, I want to export report data without needing to understand the pipeline.</div>
+
+<h3>Feature Area J: User Management & Permissions</h3>
+<div class="story">As an <strong>Operations Manager</strong>, I want to add and remove users from the system.</div>
+<div class="story">As an <strong>Operations Manager</strong>, I want to assign roles to each user.</div>
+<div class="story">As a <strong>System Admin</strong>, I want to see a list of all active users and their roles.</div>
+
+<h3>Feature Area K: Audit Trail & System Logs</h3>
+<div class="story">As a <strong>System Admin</strong>, I want a complete log of every permit check, field verification, and violation report.</div>
+<div class="story">As an <strong>Operations Manager</strong>, I want to search the audit trail by property, city, LLC, or date range.</div>
+</div>
+
+<!-- SECTION 6 -->
+<div class="section">
+<h2>6. Feature Roadmap</h2>
+
+<h3>Phase 1 — MVP (Months 1–3): 10 Cities, Core Pipeline</h3>
+<div class="card">
+<table>
+<tr><th>Feature Area</th><th>What's Included</th></tr>
+<tr><td><span class="badge p1">A</span> Data Import</td><td>Excel upload, parsing, deduplication, import summary</td></tr>
+<tr><td><span class="badge p1">B</span> Permit Check Agents</td><td>Agents for 10 cities, agent status monitoring</td></tr>
+<tr><td><span class="badge p1">C</span> Pipeline</td><td>Property flagging, full stage-by-stage pipeline view</td></tr>
+<tr><td><span class="badge p1">D</span> Field Assignment</td><td>Geographic zones, auto-assignment, manual override, map view</td></tr>
+<tr><td><span class="badge p1">E</span> Field Verification</td><td>Mobile yes/no logging, photo upload, auto status sync</td></tr>
+<tr><td><span class="badge p1">F</span> Reporting Agents</td><td>Agents for 10 cities (portal + email), submission status, confirmation log</td></tr>
+<tr><td><span class="badge p1">J</span> User Management</td><td>Add/remove users, role assignment (4 roles)</td></tr>
+<tr><td><span class="badge p1">K</span> Audit Trail</td><td>Basic activity log, searchable by property/city/date</td></tr>
+</table>
+</div>
+
+<h3>Phase 2 — Scale & Intelligence (Months 4–6): 25 Cities</h3>
+<div class="card">
+<table>
+<tr><th>Feature Area</th><th>What's Included</th></tr>
+<tr><td><span class="badge p2">A</span> Data Import (upgrade)</td><td>API integration with title company for automated data ingestion</td></tr>
+<tr><td><span class="badge p2">B</span> Permit Check Agents</td><td>Expand to 25 cities, self-healing agent retries</td></tr>
+<tr><td><span class="badge p2">F</span> Reporting Agents</td><td>Expand to 25 cities</td></tr>
+<tr><td><span class="badge p2">G</span> Dashboards</td><td>Ops pipeline dashboard, executive summary dashboard, filters, trend charts</td></tr>
+<tr><td><span class="badge p2">H</span> Repeat Offenders</td><td>LLC history view, multi-property flagging</td></tr>
+</table>
+</div>
+
+<h3>Phase 3 — Full Coverage (Months 7–12): 50 Cities</h3>
+<div class="card">
+<table>
+<tr><th>Feature Area</th><th>What's Included</th></tr>
+<tr><td><span class="badge p3">B</span> Permit Check Agents</td><td>Expand to all 50 cities</td></tr>
+<tr><td><span class="badge p3">F</span> Reporting Agents</td><td>Expand to all 50 cities</td></tr>
+<tr><td><span class="badge p3">G</span> Dashboards (upgrade)</td><td>Advanced analytics, custom date ranges, city comparison views</td></tr>
+<tr><td><span class="badge p3">I</span> Reporting & Export</td><td>Monthly PDF summaries, spreadsheet exports, executive-ready reports</td></tr>
+<tr><td><span class="badge p3">K</span> Audit Trail (upgrade)</td><td>Full search, exportable logs</td></tr>
+</table>
+</div>
+</div>
+
+</div>
+<script>
+function showSection(i,tab){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+document.querySelectorAll('.section')[i].classList.add('active');
+tab.classList.add('active');
+}
+</script>
+</body>
+</html>

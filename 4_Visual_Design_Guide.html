@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Permit Tracker — Visual Design Guide</title>
+<style>
+:root {
+  --teal-900:#134e4a; --teal-800:#115e59; --teal-700:#0f766e; --teal-600:#0d9488;
+  --teal-500:#14b8a6; --teal-400:#2dd4bf; --teal-300:#5eead4; --teal-200:#99f6e4;
+  --teal-100:#ccfbf1; --teal-50:#f0fdfa;
+  --gray-900:#111827; --gray-800:#1f2937; --gray-700:#374151; --gray-600:#4b5563;
+  --gray-500:#6b7280; --gray-400:#9ca3af; --gray-300:#d1d5db; --gray-200:#e5e7eb;
+  --gray-100:#f3f4f6; --gray-50:#f9fafb;
+  --red-600:#dc2626; --red-500:#ef4444; --red-100:#fee2e2; --red-50:#fef2f2;
+  --green-600:#16a34a; --green-500:#22c55e; --green-100:#dcfce7; --green-50:#f0fdf4;
+  --yellow-600:#ca8a04; --yellow-500:#eab308; --yellow-100:#fef9c3; --yellow-50:#fefce8;
+  --blue-600:#2563eb; --blue-500:#3b82f6; --blue-100:#dbeafe; --blue-50:#eff6ff;
+  --purple-600:#7c3aed; --purple-100:#ede9fe;
+  --pink-600:#be185d; --pink-100:#fce7f3;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--gray-50);color:var(--gray-800);}
+
+.top-bar{background:var(--teal-700);color:#fff;padding:16px 32px;position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;}
+.top-bar h1{font-size:18px;font-weight:700;}
+.top-bar .subtitle{font-size:12px;color:var(--teal-200);margin-top:2px;}
+
+.container{max-width:1100px;margin:0 auto;padding:32px;}
+
+.section{margin-bottom:48px;}
+.section-title{font-size:22px;font-weight:700;margin-bottom:8px;color:var(--gray-900);border-bottom:3px solid var(--teal-600);padding-bottom:8px;display:inline-block;}
+.section-desc{font-size:14px;color:var(--gray-500);margin-bottom:24px;margin-top:8px;}
+
+/* Color swatches */
+.color-group{margin-bottom:24px;}
+.color-group h3{font-size:14px;font-weight:600;margin-bottom:12px;color:var(--gray-700);}
+.swatch-row{display:flex;gap:8px;flex-wrap:wrap;}
+.swatch{width:100px;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.1);}
+.swatch .color-box{height:60px;}
+.swatch .color-info{background:#fff;padding:6px 8px;}
+.swatch .color-name{font-size:10px;font-weight:600;color:var(--gray-600);}
+.swatch .color-hex{font-size:10px;color:var(--gray-400);font-family:monospace;}
+
+/* Typography */
+.type-row{display:flex;align-items:baseline;gap:24px;padding:16px 0;border-bottom:1px solid var(--gray-200);}
+.type-sample{flex:1;}
+.type-meta{width:250px;font-size:12px;color:var(--gray-500);font-family:monospace;}
+
+/* Component gallery */
+.component-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+.component-card{background:#fff;border:1px solid var(--gray-200);border-radius:12px;padding:24px;}
+.component-card h3{font-size:14px;font-weight:600;margin-bottom:16px;color:var(--gray-700);}
+.component-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;}
+
+/* Buttons */
+.btn{padding:8px 16px;border-radius:6px;border:none;font-size:13px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:6px;}
+.btn-primary{background:var(--teal-600);color:#fff;}
+.btn-primary:hover{background:var(--teal-700);}
+.btn-secondary{background:#fff;border:1px solid var(--gray-300);color:var(--gray-700);}
+.btn-danger{background:var(--red-500);color:#fff;}
+.btn-ghost{background:transparent;color:var(--teal-600);border:1px solid transparent;}
+.btn-sm{padding:5px 10px;font-size:12px;}
+.btn-lg{padding:12px 24px;font-size:15px;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+
+/* Badges */
+.badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600;}
+
+/* Form inputs */
+.input-demo{padding:8px 12px;border:1px solid var(--gray-300);border-radius:6px;font-size:13px;width:100%;max-width:300px;}
+.input-demo:focus{outline:none;border-color:var(--teal-500);box-shadow:0 0 0 3px var(--teal-100);}
+.input-error{border-color:var(--red-500);}
+.input-error:focus{box-shadow:0 0 0 3px var(--red-100);}
+
+/* Cards */
+.demo-card{background:#fff;border:1px solid var(--gray-200);border-radius:8px;padding:16px;max-width:300px;}
+.demo-card.hover{border-color:var(--teal-500);box-shadow:0 2px 8px rgba(13,148,136,.12);}
+
+/* Spacing scale */
+.space-row{display:flex;align-items:center;gap:16px;margin-bottom:8px;}
+.space-box{background:var(--teal-100);border:1px solid var(--teal-300);}
+.space-label{font-size:12px;color:var(--gray-500);font-family:monospace;min-width:100px;}
+
+/* Do/Don't */
+.dos-donts{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+.do-card,.dont-card{border-radius:8px;padding:16px;font-size:13px;}
+.do-card{background:var(--green-50);border:1px solid var(--green-100);}
+.do-card h4{color:var(--green-600);margin-bottom:8px;}
+.dont-card{background:var(--red-50);border:1px solid var(--red-100);}
+.dont-card h4{color:var(--red-600);margin-bottom:8px;}
+.do-card li,.dont-card li{margin-bottom:4px;margin-left:16px;}
+
+/* Pipeline colors */
+.pipeline-demo{display:flex;gap:2px;border-radius:8px;overflow:hidden;height:36px;margin-bottom:12px;}
+.pipeline-demo div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:600;}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div>
+    <h1>Permit Tracker — Visual Design Guide</h1>
+    <div class="subtitle">True Legacy Homes · Internal Tool · v1.0</div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- 1. Brand Identity -->
+<div class="section">
+  <div class="section-title">1. Brand Identity</div>
+  <div class="section-desc">Internal tool branding for True Legacy Homes' permit violation tracking system.</div>
+  <div style="background:#fff;border:1px solid var(--gray-200);border-radius:12px;padding:24px;">
+    <div style="margin-bottom:16px;">
+      <strong style="font-size:13px;color:var(--gray-500);">Product Name</strong>
+      <div style="font-size:24px;font-weight:700;color:var(--teal-700);">Permit Tracker</div>
+    </div>
+    <div style="margin-bottom:16px;">
+      <strong style="font-size:13px;color:var(--gray-500);">Tagline</strong>
+      <div style="font-size:16px;color:var(--gray-600);font-style:italic;">Enforcement automation for the SoCal market</div>
+    </div>
+    <div>
+      <strong style="font-size:13px;color:var(--gray-500);">Voice & Tone</strong>
+      <div style="font-size:14px;color:var(--gray-700);margin-top:4px;">Professional, data-driven, no-nonsense. This is an internal enforcement tool — the tone should be clear, direct, and operational. No marketing language. Status updates should be scannable. Errors should be actionable.</div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Color Palette -->
+<div class="section">
+  <div class="section-title">2. Color Palette</div>
+
+  <div class="color-group">
+    <h3>Primary — Teal (Brand)</h3>
+    <div class="swatch-row">
+      <div class="swatch"><div class="color-box" style="background:var(--teal-900)"></div><div class="color-info"><div class="color-name">Teal 900</div><div class="color-hex">#134e4a</div></div></div>
+      <div class="swatch"><div class="color-box" style="background:var(--teal-800)"></div><div class="color-info"><div class="color-name">Teal 800</div><div class="color-hex">#115e59</div></div></div>
+      <div class="swatch"><div class="color-box" style="background:var(--teal-700)"></div><div class="color-info"><div class="color-name">Teal 700</div><div class="color-hex">#0f766e</div></div></div>
+      <div class="swatch"><div class="color-box" style="background:var(--teal-600)"></div><div class="color-info"><div class="color-name">Teal 600 ★</div><div class="color-hex">#0d9488</div></div></div>
+      <div class="swatch"><div class="color-box" style="background:var(--teal-500)"></div><div class="color-info"><div class="color-name">Teal 500</div><div class="color-hex">#14b8a6</div></div></div>
+      <div class="swatch"><div class="color-box" style="background:var(--teal-400)"></div><div class="color-info"><div class="color-name">Teal 400</div><div class="color-hex">#2dd4bf</div></div></div>
+      <div class="swatch"><div class="color-box" style="background:var(--teal-200)"></div><div class="color-info"><div class="color-name">Teal 200</div><div class="color-hex">#99f6e4</div></div></div>
+      <div class="swatch"><div class="color-box" style="background:var(--teal-100)"></div><div class="color-info"><div class="color-name">Teal 100</div><div class="color-hex">#ccfbf1</div></div></div>
+      <div class="swatch"><div class="color-box" style="background:var(--teal-50)"></div><div class="color-info"><div class="color-name">Teal 50</div><div class="color-hex">#f0fdfa</div></div></div>
+    </div>
+  </div>
+
+  <div class="color-group">
+    <h3>Neutrals</h3>
+    <div class="swatch-row">
+      <div class="swatch"><div class="color-box" style="background:var(--gray-900)"></div><div class="color-info"><div class="color-name">Gray 900</div><div class="color-hex">#111827</div></div></div>
+      <div class="swatch"><div class="color-box" style="background:var(--gray-700)"></div><div class="color-info"><div class="color-name">Gray 700</div><div class="color-hex">#374151</div></div></div>
+      <div class="swatch"><div class="color-box" style="background:var(--gray-500)"></div><div class="color-info"><div class="color-name">Gray 500</div><div class="color-hex">#6b7280</div></div></div>
+      <div class="swatch"><div class="color-box" style="background:var(--gray-300)"></div><div class="color-info"><div class="color-name">Gray 300</div><div class="color-hex">#d1d5db</div></div></div>
+      <div class="swatch"><div class="color-box" style="background:var(--gray-200)"></div><div class="color-info"><div class="color-name">Gray 200</div><div class="color-hex">#e5e7eb</div></div></div>
+      <div class="swatch"><div class="color-box" style="background:var(--gray-100)"></div><div class="color-info"><div class="color-name">Gray 100</div><div class="color-hex">#f3f4f6</div></div></div>
+      <div class="swatch"><div class="color-box" style="background:var(--gray-50);border:1px solid var(--gray-200)"></div><div class="color-info"><div class="color-name">Gray 50</div><div class="color-hex">#f9fafb</div></div></div>
+    </div>
+  </div>
+
+  <div class="color-group">
+    <h3>Semantic — Status & Pipeline Colors</h3>
+    <div class="swatch-row">
+      <div class="swatch"><div class="color-box" style="background:var(--blue-500)"></div><div class="color-info"><div class="color-name">Blue (Imported)</div><div class="color-hex">#3b82f6</div></div></div>
+      <div class="swatch"><div class="color-box" style="background:var(--teal-600)"></div><div class="color-info"><div class="color-name">Teal (Checked)</div><div class="color-hex">#0d9488</div></div></div>
+      <div class="swatch"><div class="color-box" style="background:var(--yellow-500)"></div><div class="color-info"><div class="color-name">Yellow (Flagged)</div><div class="color-hex">#eab308</div></div></div>
+      <div class="swatch"><div class="color-box" style="background:var(--purple-600)"></div><div class="color-info"><div class="color-name">Purple (Assigned)</div><div class="color-hex">#7c3aed</div></div></div>
+      <div class="swatch"><div class="color-box" style="background:var(--pink-600)"></div><div class="color-info"><div class="color-name">Pink (Verified)</div><div class="color-hex">#be185d</div></div></div>
+      <div class="swatch"><div class="color-box" style="background:var(--green-500)"></div><div class="color-info"><div class="color-name">Green (Reported)</div><div class="color-hex">#22c55e</div></div></div>
+      <div class="swatch"><div class="color-box" style="background:var(--red-500)"></div><div class="color-info"><div class="color-name">Red (Error)</div><div class="color-hex">#ef4444</div></div></div>
+    </div>
+    <div style="margin-top:16px;">
+      <strong style="font-size:12px;color:var(--gray-500);">Pipeline Bar Example</strong>
+      <div class="pipeline-demo" style="margin-top:8px;">
+        <div style="flex:5;background:var(--blue-500)">Imported</div>
+        <div style="flex:3;background:var(--teal-600)">Checked</div>
+        <div style="flex:2;background:var(--yellow-500)">Flagged</div>
+        <div style="flex:1.5;background:var(--purple-600)">Assigned</div>
+        <div style="flex:1;background:var(--pink-600)">Verified</div>
+        <div style="flex:1;background:var(--green-500)">Reported</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Typography -->
+<div class="section">
+  <div class="section-title">3. Typography</div>
+  <div class="section-desc">System font stack: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif</div>
+
+  <div style="background:#fff;border:1px solid var(--gray-200);border-radius:12px;padding:24px;">
+    <div class="type-row">
+      <div class="type-sample" style="font-size:28px;font-weight:700;">Page Title</div>
+      <div class="type-meta">28px / 700 bold<br>color: gray-900<br>Use: Page headers only</div>
+    </div>
+    <div class="type-row">
+      <div class="type-sample" style="font-size:22px;font-weight:700;">Section Header</div>
+      <div class="type-meta">22px / 700 bold<br>color: gray-900<br>Use: Screen titles (h1)</div>
+    </div>
+    <div class="type-row">
+      <div class="type-sample" style="font-size:16px;font-weight:600;">Card Title</div>
+      <div class="type-meta">16px / 600 semi-bold<br>color: gray-800<br>Use: Card headers, section labels</div>
+    </div>
+    <div class="type-row">
+      <div class="type-sample" style="font-size:14px;font-weight:600;">Subsection</div>
+      <div class="type-meta">14px / 600 semi-bold<br>color: gray-700<br>Use: Table column headers, labels</div>
+    </div>
+    <div class="type-row">
+      <div class="type-sample" style="font-size:14px;font-weight:400;">Body Text</div>
+      <div class="type-meta">14px / 400 regular<br>color: gray-700<br>Use: General content, descriptions</div>
+    </div>
+    <div class="type-row">
+      <div class="type-sample" style="font-size:13px;font-weight:400;color:var(--gray-600);">Table Cell</div>
+      <div class="type-meta">13px / 400 regular<br>color: gray-600<br>Use: Table data, secondary text</div>
+    </div>
+    <div class="type-row">
+      <div class="type-sample" style="font-size:12px;font-weight:400;color:var(--gray-500);">Caption / Meta</div>
+      <div class="type-meta">12px / 400 regular<br>color: gray-500<br>Use: Timestamps, metadata, hints</div>
+    </div>
+    <div class="type-row">
+      <div class="type-sample" style="font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--gray-400);">OVERLINE / LABEL</div>
+      <div class="type-meta">11px / 600 semi-bold<br>color: gray-400, uppercase<br>Use: Detail labels, form labels</div>
+    </div>
+    <div class="type-row">
+      <div class="type-sample" style="font-size:28px;font-weight:700;color:var(--gray-900);">347</div>
+      <div class="type-meta">28px / 700 bold<br>color: gray-900<br>Use: Stat card numbers</div>
+    </div>
+    <div class="type-row" style="border:none;">
+      <div class="type-sample" style="font-size:13px;font-family:monospace;color:var(--gray-600);">font-family: monospace</div>
+      <div class="type-meta">13px / monospace<br>color: gray-600<br>Use: Code, config, log entries</div>
+    </div>
+  </div>
+</div>
+
+<!-- 4. Component Library -->
+<div class="section">
+  <div class="section-title">4. Component Library</div>
+
+  <div class="component-grid">
+
+    <!-- Buttons -->
+    <div class="component-card">
+      <h3>Buttons</h3>
+      <div style="margin-bottom:8px;font-size:11px;color:var(--gray-400);">Standard</div>
+      <div class="component-row">
+        <button class="btn btn-primary">Primary</button>
+        <button class="btn btn-secondary">Secondary</button>
+        <button class="btn btn-danger">Danger</button>
+        <button class="btn btn-ghost">Ghost</button>
+      </div>
+      <div style="margin-bottom:8px;font-size:11px;color:var(--gray-400);">Sizes</div>
+      <div class="component-row">
+        <button class="btn btn-primary btn-sm">Small</button>
+        <button class="btn btn-primary">Default</button>
+        <button class="btn btn-primary btn-lg">Large</button>
+      </div>
+      <div style="margin-bottom:8px;font-size:11px;color:var(--gray-400);">States</div>
+      <div class="component-row">
+        <button class="btn btn-primary">Normal</button>
+        <button class="btn btn-primary" style="background:var(--teal-700)">Hover</button>
+        <button class="btn btn-primary" disabled>Disabled</button>
+      </div>
+    </div>
+
+    <!-- Status Badges -->
+    <div class="component-card">
+      <h3>Status Badges</h3>
+      <div style="margin-bottom:8px;font-size:11px;color:var(--gray-400);">Pipeline Stages</div>
+      <div class="component-row">
+        <span class="badge" style="background:var(--blue-100);color:var(--blue-600);">Imported</span>
+        <span class="badge" style="background:var(--teal-100);color:var(--teal-700);">Checked</span>
+        <span class="badge" style="background:var(--yellow-100);color:#b45309;">Flagged</span>
+        <span class="badge" style="background:var(--purple-100);color:var(--purple-600);">Assigned</span>
+        <span class="badge" style="background:var(--pink-100);color:var(--pink-600);">Verified</span>
+        <span class="badge" style="background:var(--green-100);color:var(--green-600);">Reported</span>
+      </div>
+      <div style="margin-bottom:8px;font-size:11px;color:var(--gray-400);">Agent Health</div>
+      <div class="component-row">
+        <span class="badge" style="background:var(--green-100);color:var(--green-600);">Active</span>
+        <span class="badge" style="background:var(--yellow-100);color:#b45309;">Degraded</span>
+        <span class="badge" style="background:var(--red-100);color:var(--red-600);">Failing</span>
+      </div>
+      <div style="margin-bottom:8px;font-size:11px;color:var(--gray-400);">System</div>
+      <div class="component-row">
+        <span class="badge" style="background:var(--red-100);color:var(--red-600);">Error</span>
+        <span class="badge" style="background:var(--teal-100);color:var(--teal-700);">Phase 1</span>
+        <span class="badge" style="background:var(--purple-100);color:var(--purple-600);">Phase 2</span>
+        <span class="badge" style="background:var(--pink-100);color:var(--pink-600);">Phase 3</span>
+      </div>
+    </div>
+
+    <!-- Form Inputs -->
+    <div class="component-card">
+      <h3>Form Inputs</h3>
+      <div style="margin-bottom:12px;">
+        <div style="font-size:11px;color:var(--gray-400);margin-bottom:4px;">Default</div>
+        <input class="input-demo" type="text" placeholder="Placeholder text...">
+      </div>
+      <div style="margin-bottom:12px;">
+        <div style="font-size:11px;color:var(--gray-400);margin-bottom:4px;">Focused</div>
+        <input class="input-demo" type="text" value="Focused state" style="border-color:var(--teal-500);box-shadow:0 0 0 3px var(--teal-100);">
+      </div>
+      <div style="margin-bottom:12px;">
+        <div style="font-size:11px;color:var(--gray-400);margin-bottom:4px;">Error</div>
+        <input class="input-demo input-error" type="text" value="Invalid value">
+        <div style="font-size:11px;color:var(--red-500);margin-top:4px;">This field is required</div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--gray-400);margin-bottom:4px;">Select</div>
+        <select class="input-demo"><option>All Cities</option><option>Los Angeles</option></select>
+      </div>
+    </div>
+
+    <!-- Cards -->
+    <div class="component-card">
+      <h3>Cards</h3>
+      <div style="margin-bottom:12px;">
+        <div style="font-size:11px;color:var(--gray-400);margin-bottom:4px;">Default</div>
+        <div class="demo-card">
+          <div style="font-size:14px;font-weight:600;margin-bottom:4px;">Card Title</div>
+          <div style="font-size:13px;color:var(--gray-500);">Card content with supporting text.</div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--gray-400);margin-bottom:4px;">Hover / Active</div>
+        <div class="demo-card hover">
+          <div style="font-size:14px;font-weight:600;margin-bottom:4px;">Clickable Card</div>
+          <div style="font-size:13px;color:var(--gray-500);">Teal border + shadow on hover.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="component-card">
+      <h3>Stat Cards</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div style="background:#fff;border:1px solid var(--gray-200);border-left:4px solid var(--teal-600);border-radius:8px;padding:12px;">
+          <div style="font-size:11px;color:var(--gray-500);">Teal Accent</div>
+          <div style="font-size:24px;font-weight:700;">347</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--gray-200);border-left:4px solid var(--green-500);border-radius:8px;padding:12px;">
+          <div style="font-size:11px;color:var(--gray-500);">Green Accent</div>
+          <div style="font-size:24px;font-weight:700;">19</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--gray-200);border-left:4px solid var(--yellow-500);border-radius:8px;padding:12px;">
+          <div style="font-size:11px;color:var(--gray-500);">Yellow Accent</div>
+          <div style="font-size:24px;font-weight:700;">28</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--gray-200);border-left:4px solid var(--red-500);border-radius:8px;padding:12px;">
+          <div style="font-size:11px;color:var(--gray-500);">Red Accent</div>
+          <div style="font-size:24px;font-weight:700;">3</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notification / Alert Banners -->
+    <div class="component-card">
+      <h3>Alert Banners</h3>
+      <div style="padding:10px 14px;background:var(--green-50);border:1px solid var(--green-100);border-radius:6px;font-size:13px;margin-bottom:8px;">
+        <strong style="color:var(--green-600);">Success:</strong> <span style="color:var(--gray-700);">Violation reported to City of Santa Ana.</span>
+      </div>
+      <div style="padding:10px 14px;background:var(--red-50);border:1px solid var(--red-100);border-radius:6px;font-size:13px;margin-bottom:8px;">
+        <strong style="color:var(--red-600);">Error:</strong> <span style="color:var(--gray-700);">Long Beach permit agent failed. Check configuration.</span>
+      </div>
+      <div style="padding:10px 14px;background:var(--yellow-50);border:1px solid var(--yellow-100);border-radius:6px;font-size:13px;margin-bottom:8px;">
+        <strong style="color:var(--yellow-600);">Warning:</strong> <span style="color:var(--gray-700);">3 field assignments overdue (>48 hours).</span>
+      </div>
+      <div style="padding:10px 14px;background:var(--blue-50);border:1px solid var(--blue-100);border-radius:6px;font-size:13px;">
+        <strong style="color:var(--blue-600);">Info:</strong> <span style="color:var(--gray-700);">Data import completed: 142 new records.</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 5. Spacing & Border Radius -->
+<div class="section">
+  <div class="section-title">5. Spacing & Border Radius</div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+    <div style="background:#fff;border:1px solid var(--gray-200);border-radius:12px;padding:24px;">
+      <h3 style="font-size:14px;font-weight:600;margin-bottom:16px;">Spacing Scale</h3>
+      <div class="space-row"><div class="space-label">4px (xs)</div><div class="space-box" style="width:4px;height:16px;"></div></div>
+      <div class="space-row"><div class="space-label">8px (sm)</div><div class="space-box" style="width:8px;height:16px;"></div></div>
+      <div class="space-row"><div class="space-label">12px (md)</div><div class="space-box" style="width:12px;height:16px;"></div></div>
+      <div class="space-row"><div class="space-label">16px (lg)</div><div class="space-box" style="width:16px;height:16px;"></div></div>
+      <div class="space-row"><div class="space-label">20px (xl)</div><div class="space-box" style="width:20px;height:16px;"></div></div>
+      <div class="space-row"><div class="space-label">24px (2xl)</div><div class="space-box" style="width:24px;height:16px;"></div></div>
+      <div class="space-row"><div class="space-label">32px (3xl)</div><div class="space-box" style="width:32px;height:16px;"></div></div>
+      <div class="space-row"><div class="space-label">48px (4xl)</div><div class="space-box" style="width:48px;height:16px;"></div></div>
+    </div>
+
+    <div style="background:#fff;border:1px solid var(--gray-200);border-radius:12px;padding:24px;">
+      <h3 style="font-size:14px;font-weight:600;margin-bottom:16px;">Border Radius</h3>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <div style="text-align:center;">
+          <div style="width:60px;height:60px;background:var(--teal-100);border:1px solid var(--teal-300);border-radius:4px;"></div>
+          <div style="font-size:11px;color:var(--gray-500);margin-top:4px;">4px<br>Badges</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="width:60px;height:60px;background:var(--teal-100);border:1px solid var(--teal-300);border-radius:6px;"></div>
+          <div style="font-size:11px;color:var(--gray-500);margin-top:4px;">6px<br>Buttons, Inputs</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="width:60px;height:60px;background:var(--teal-100);border:1px solid var(--teal-300);border-radius:8px;"></div>
+          <div style="font-size:11px;color:var(--gray-500);margin-top:4px;">8px<br>Cards</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="width:60px;height:60px;background:var(--teal-100);border:1px solid var(--teal-300);border-radius:12px;"></div>
+          <div style="font-size:11px;color:var(--gray-500);margin-top:4px;">12px<br>Modals, Panels</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="width:60px;height:60px;background:var(--teal-100);border:1px solid var(--teal-300);border-radius:50%;"></div>
+          <div style="font-size:11px;color:var(--gray-500);margin-top:4px;">Full<br>Pill badges</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 6. Iconography -->
+<div class="section">
+  <div class="section-title">6. Iconography</div>
+  <div class="section-desc">Using native emoji for the prototype. Production should use Lucide Icons (open source, consistent, lightweight).</div>
+  <div style="background:#fff;border:1px solid var(--gray-200);border-radius:12px;padding:24px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;">
+      <div style="text-align:center;padding:12px;"><div style="font-size:24px;">📊</div><div style="font-size:11px;color:var(--gray-500);margin-top:4px;">Dashboard</div></div>
+      <div style="text-align:center;padding:12px;"><div style="font-size:24px;">📥</div><div style="font-size:11px;color:var(--gray-500);margin-top:4px;">Import</div></div>
+      <div style="text-align:center;padding:12px;"><div style="font-size:24px;">🔄</div><div style="font-size:11px;color:var(--gray-500);margin-top:4px;">Pipeline</div></div>
+      <div style="text-align:center;padding:12px;"><div style="font-size:24px;">🚗</div><div style="font-size:11px;color:var(--gray-500);margin-top:4px;">Field Work</div></div>
+      <div style="text-align:center;padding:12px;"><div style="font-size:24px;">🏙️</div><div style="font-size:11px;color:var(--gray-500);margin-top:4px;">Cities</div></div>
+      <div style="text-align:center;padding:12px;"><div style="font-size:24px;">🔧</div><div style="font-size:11px;color:var(--gray-500);margin-top:4px;">Agent Health</div></div>
+      <div style="text-align:center;padding:12px;"><div style="font-size:24px;">📋</div><div style="font-size:11px;color:var(--gray-500);margin-top:4px;">Audit Trail</div></div>
+      <div style="text-align:center;padding:12px;"><div style="font-size:24px;">🔍</div><div style="font-size:11px;color:var(--gray-500);margin-top:4px;">Search</div></div>
+      <div style="text-align:center;padding:12px;"><div style="font-size:24px;">👥</div><div style="font-size:11px;color:var(--gray-500);margin-top:4px;">Users</div></div>
+      <div style="text-align:center;padding:12px;"><div style="font-size:24px;">⚙️</div><div style="font-size:11px;color:var(--gray-500);margin-top:4px;">Settings</div></div>
+      <div style="text-align:center;padding:12px;"><div style="font-size:24px;">📷</div><div style="font-size:11px;color:var(--gray-500);margin-top:4px;">Photo</div></div>
+      <div style="text-align:center;padding:12px;"><div style="font-size:24px;">📈</div><div style="font-size:11px;color:var(--gray-500);margin-top:4px;">Analytics</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 7. Interface-Specific Guidelines -->
+<div class="section">
+  <div class="section-title">7. Interface Guidelines</div>
+
+  <div class="component-grid">
+    <div class="component-card">
+      <h3>Desktop Web App</h3>
+      <div style="font-size:13px;color:var(--gray-600);line-height:1.6;">
+        <strong>Sidebar:</strong> 240px fixed width, white background, gray-200 border-right. Navigation items stack vertically with 8px padding, grouped by section labels (uppercase, gray-400).<br><br>
+        <strong>Main content:</strong> 24px padding all around. Max content width is fluid (fills remaining space). Cards use 20px internal padding.<br><br>
+        <strong>Tables:</strong> Gray-50 header background, gray-200 bottom border, hover row highlight. 10px vertical / 12px horizontal cell padding.<br><br>
+        <strong>Page headers:</strong> Flex row, title left, action buttons right. 24px bottom margin.
+      </div>
+    </div>
+    <div class="component-card">
+      <h3>Mobile Web App</h3>
+      <div style="font-size:13px;color:var(--gray-600);line-height:1.6;">
+        <strong>Frame:</strong> 390px max width, rounded corners (24px), dark border simulating phone chrome.<br><br>
+        <strong>Header:</strong> Teal background, white text, 16px padding. Title centered or left-aligned with back arrow.<br><br>
+        <strong>Bottom tabs:</strong> 4 tabs max, centered icons with 11px labels. Active state uses teal-600 color.<br><br>
+        <strong>Cards:</strong> 12px border-radius, 14px padding. Touch targets minimum 44px height. Buttons are full-width, 14px padding, 10px border-radius.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 8. Do's and Don'ts -->
+<div class="section">
+  <div class="section-title">8. Do's and Don'ts</div>
+
+  <div class="dos-donts">
+    <div class="do-card">
+      <h4>Do</h4>
+      <ul>
+        <li>Use teal-600 as the primary action color consistently</li>
+        <li>Use color-coded badges for pipeline stages — they should be instantly recognizable</li>
+        <li>Keep stat cards to 4 per row maximum</li>
+        <li>Use left-aligned colored borders on stat cards for visual hierarchy</li>
+        <li>Make all property addresses clickable to detail view</li>
+        <li>Show pipeline stage progression with the horizontal bar</li>
+        <li>Use monospace font for log entries, config values, and technical data</li>
+        <li>Provide clear "Back" navigation on every detail screen</li>
+        <li>Show empty states with helpful messages when no data exists</li>
+        <li>Keep mobile interactions to 2-3 taps maximum</li>
+      </ul>
+    </div>
+    <div class="dont-card">
+      <h4>Don't</h4>
+      <ul>
+        <li>Don't use different shades of teal for different actions — teal is always the primary CTA</li>
+        <li>Don't mix pipeline stage colors with agent health colors in the same context</li>
+        <li>Don't show more than 7 columns in a single table — use detail views for overflow</li>
+        <li>Don't use red for anything other than errors, failures, and destructive actions</li>
+        <li>Don't put actionable buttons in table rows — use clickable text links instead</li>
+        <li>Don't require scrolling to see the pipeline bar — it should always be visible</li>
+        <li>Don't use modals for complex forms — use dedicated screens instead</li>
+        <li>Don't auto-refresh pages without user indication — use manual refresh or subtle indicators</li>
+        <li>Don't show raw technical errors to non-admin users</li>
+        <li>Don't use horizontal scrolling on mobile — stack everything vertically</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div><!-- end container -->
+</body>
+</html>

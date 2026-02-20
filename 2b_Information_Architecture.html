@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Permit Tracker — Information Architecture</title>
+<style>
+:root{--teal:#0d9488;--teal-dark:#0f766e;--teal-50:#f0fdfa;--teal-100:#ccfbf1;--g50:#f9fafb;--g100:#f3f4f6;--g200:#e5e7eb;--g300:#d1d5db;--g400:#9ca3af;--g500:#6b7280;--g600:#4b5563;--g700:#374151;--g800:#1f2937;--g900:#111827;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--g50);color:var(--g800);}
+.top-bar{background:var(--teal-dark);color:#fff;padding:16px 32px;position:sticky;top:0;z-index:100;}
+.top-bar h1{font-size:18px;font-weight:700;}
+.top-bar .sub{font-size:12px;color:var(--teal-100);margin-top:2px;}
+.tabs{display:flex;background:#fff;border-bottom:2px solid var(--g200);padding:0 32px;position:sticky;top:52px;z-index:99;}
+.tab{padding:12px 20px;font-size:13px;color:var(--g500);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;}
+.tab:hover{color:var(--g700);}
+.tab.active{color:var(--teal);border-bottom-color:var(--teal);font-weight:600;}
+.container{max-width:1000px;margin:0 auto;padding:32px;}
+.section{display:none;}
+.section.active{display:block;}
+h2{font-size:20px;font-weight:700;margin-bottom:16px;color:var(--g900);}
+h3{font-size:16px;font-weight:600;margin:24px 0 12px;color:var(--g800);}
+.card{background:#fff;border:1px solid var(--g200);border-radius:8px;padding:20px;margin-bottom:16px;}
+table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:13px;}
+th{text-align:left;padding:8px 10px;background:var(--g50);border-bottom:2px solid var(--g200);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--g500);}
+td{padding:8px 10px;border-bottom:1px solid var(--g100);vertical-align:top;}
+tr:hover{background:var(--g50);}
+code{background:var(--g100);padding:1px 5px;border-radius:3px;font-size:12px;color:var(--teal-dark);}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;}
+.p1{background:var(--teal-100);color:var(--teal-dark);}
+.p2{background:#ddd6fe;color:#6d28d9;}
+.p3{background:#fce7f3;color:#be185d;}
+.role-tag{display:inline-block;padding:2px 6px;border-radius:3px;font-size:10px;font-weight:600;margin:1px;}
+.role-ops{background:#dbeafe;color:#1d4ed8;}
+.role-agent{background:#dcfce7;color:#166534;}
+.role-admin{background:#fef3c7;color:#92400e;}
+.role-exec{background:#fce7f3;color:#be185d;}
+.sitemap{padding-left:0;list-style:none;}
+.sitemap li{padding:6px 0;font-size:14px;border-bottom:1px solid var(--g100);}
+.sitemap li:last-child{border:none;}
+.sitemap .indent-1{padding-left:24px;}
+.sitemap .indent-2{padding-left:48px;}
+.sitemap .section-label{font-weight:600;color:var(--g500);font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:12px 0 4px;}
+</style>
+</head>
+<body>
+<div class="top-bar">
+<h1>Permit Tracker — Information Architecture</h1>
+<div class="sub">True Legacy Homes · Desktop + Mobile · v1.0</div>
+</div>
+<div class="tabs" id="tab-bar">
+<div class="tab active" onclick="showSection(0,this)">Desktop Sitemap</div>
+<div class="tab" onclick="showSection(1,this)">Mobile Sitemap</div>
+<div class="tab" onclick="showSection(2,this)">Screen Inventory</div>
+<div class="tab" onclick="showSection(3,this)">Shared Components</div>
+<div class="tab" onclick="showSection(4,this)">Role Access</div>
+</div>
+<div class="container">
+
+<!-- DESKTOP SITEMAP -->
+<div class="section active">
+<h2>Desktop Web App — Sitemap</h2>
+<p style="font-size:14px;color:var(--g500);margin-bottom:20px;">Role-based navigation. Each role sees only their relevant sections.</p>
+<div class="card">
+<ul class="sitemap">
+<li class="section-label">Main</li>
+<li>📊 Ops Dashboard <span class="role-tag role-ops">Ops</span></li>
+<li>🔧 Agent Health Dashboard <span class="role-tag role-admin">Admin</span></li>
+<li>📈 Executive Dashboard <span class="role-tag role-exec">Exec</span> <span class="badge p2">P2</span></li>
+
+<li class="section-label">Pipeline</li>
+<li>📥 Data Import <span class="role-tag role-ops">Ops</span>
+  <ul class="sitemap" style="margin-top:4px;">
+    <li class="indent-1">Upload File</li>
+    <li class="indent-1">Import History</li>
+    <li class="indent-1">API Settings <span class="badge p2">P2</span></li>
+  </ul>
+</li>
+<li>🔄 Pipeline <span class="role-tag role-ops">Ops</span>
+  <ul class="sitemap" style="margin-top:4px;">
+    <li class="indent-1">Pipeline Overview (all stages)</li>
+    <li class="indent-1">Stage Detail (property list)</li>
+    <li class="indent-2">Property Detail</li>
+  </ul>
+</li>
+<li>🚗 Field Assignments <span class="role-tag role-ops">Ops</span>
+  <ul class="sitemap" style="margin-top:4px;">
+    <li class="indent-1">By Agent / By Zone / Map View</li>
+    <li class="indent-1">Agent Detail (assigned properties)</li>
+    <li class="indent-1">Reassign Modal</li>
+  </ul>
+</li>
+
+<li class="section-label">Configuration</li>
+<li>🏙️ City Management <span class="role-tag role-admin">Admin</span>
+  <ul class="sitemap" style="margin-top:4px;">
+    <li class="indent-1">City List</li>
+    <li class="indent-1">Add/Edit City</li>
+    <li class="indent-2">General Config</li>
+    <li class="indent-2">Permit Agent Config</li>
+    <li class="indent-2">Reporting Agent Config</li>
+    <li class="indent-2">Test Agents</li>
+  </ul>
+</li>
+<li>🔧 Agent Health Detail <span class="role-tag role-admin">Admin</span></li>
+<li>📋 Audit Trail <span class="role-tag role-ops">Ops</span> <span class="role-tag role-admin">Admin</span>
+  <ul class="sitemap" style="margin-top:4px;">
+    <li class="indent-1">Search & Browse</li>
+    <li class="indent-1">Entry Detail</li>
+  </ul>
+</li>
+
+<li class="section-label">Intelligence</li>
+<li>🔍 Repeat Offenders <span class="role-tag role-ops">Ops</span> <span class="role-tag role-exec">Exec</span> <span class="badge p2">P2</span>
+  <ul class="sitemap" style="margin-top:4px;">
+    <li class="indent-1">LLC List</li>
+    <li class="indent-1">LLC Detail</li>
+  </ul>
+</li>
+<li>📄 Reports & Export <span class="role-tag role-ops">Ops</span> <span class="role-tag role-exec">Exec</span> <span class="badge p3">P3</span>
+  <ul class="sitemap" style="margin-top:4px;">
+    <li class="indent-1">Monthly Summary</li>
+    <li class="indent-1">Export Builder</li>
+  </ul>
+</li>
+
+<li class="section-label">Admin</li>
+<li>👥 User Management <span class="role-tag role-ops">Ops</span> <span class="role-tag role-admin">Admin</span>
+  <ul class="sitemap" style="margin-top:4px;">
+    <li class="indent-1">User List</li>
+    <li class="indent-1">Add/Edit User</li>
+  </ul>
+</li>
+<li>⚙️ Settings <span class="role-tag role-ops">Ops</span> <span class="role-tag role-admin">Admin</span> <span class="role-tag role-exec">Exec</span></li>
+</ul>
+</div>
+</div>
+
+<!-- MOBILE SITEMAP -->
+<div class="section">
+<h2>Mobile Web App — Sitemap</h2>
+<p style="font-size:14px;color:var(--g500);margin-bottom:20px;">Field Agents only. Bottom tab navigation with 4 tabs.</p>
+<div class="card">
+<ul class="sitemap">
+<li class="section-label">Bottom Tabs</li>
+<li>📋 Assignments
+  <ul class="sitemap" style="margin-top:4px;">
+    <li class="indent-1">Assignment List (sorted by proximity)</li>
+    <li class="indent-1">Property Detail</li>
+    <li class="indent-2">Verify — Active Construction (photo, notes)</li>
+    <li class="indent-2">Verify — No Activity</li>
+  </ul>
+</li>
+<li>🗺️ Map
+  <ul class="sitemap" style="margin-top:4px;">
+    <li class="indent-1">Map View (all assignments plotted)</li>
+  </ul>
+</li>
+<li>📜 History
+  <ul class="sitemap" style="margin-top:4px;">
+    <li class="indent-1">Verification History (today, this week)</li>
+  </ul>
+</li>
+<li>📊 Summary
+  <ul class="sitemap" style="margin-top:4px;">
+    <li class="indent-1">Daily Summary (stats, remaining properties)</li>
+  </ul>
+</li>
+</ul>
+</div>
+</div>
+
+<!-- SCREEN INVENTORY -->
+<div class="section">
+<h2>Complete Screen Inventory</h2>
+
+<h3>Desktop — 27 Screens</h3>
+<div class="card">
+<table>
+<tr><th>#</th><th>Screen</th><th>Nav Section</th><th>Phase</th></tr>
+<tr><td>D1</td><td>Ops Dashboard</td><td>Dashboard</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>D2</td><td>Agent Health Dashboard</td><td>Dashboard</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>D3</td><td>Executive Dashboard</td><td>Dashboard</td><td><span class="badge p2">P2</span></td></tr>
+<tr><td>D4</td><td>Data Import — Upload</td><td>Data Import</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>D5</td><td>Data Import — Import Summary</td><td>Data Import</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>D6</td><td>Data Import — API Settings</td><td>Data Import</td><td><span class="badge p2">P2</span></td></tr>
+<tr><td>D7</td><td>Pipeline — Overview</td><td>Pipeline</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>D8</td><td>Pipeline — Stage Detail</td><td>Pipeline</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>D9</td><td>Pipeline — Property Detail</td><td>Pipeline</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>D10</td><td>Field Assignments — Overview</td><td>Field Assignments</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>D11</td><td>Field Assignments — Agent Detail</td><td>Field Assignments</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>D12</td><td>Field Assignments — Reassign Modal</td><td>Field Assignments</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>D13</td><td>City Management — City List</td><td>City Management</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>D14</td><td>City Management — Add/Edit City</td><td>City Management</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>D15</td><td>City Management — Permit Agent Config</td><td>City Management</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>D16</td><td>City Management — Reporting Agent Config</td><td>City Management</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>D17</td><td>City Management — Agent Test</td><td>City Management</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>D18</td><td>Agent Health — Agent Detail</td><td>Agent Health</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>D19</td><td>Repeat Offenders — LLC List</td><td>Repeat Offenders</td><td><span class="badge p2">P2</span></td></tr>
+<tr><td>D20</td><td>Repeat Offenders — LLC Detail</td><td>Repeat Offenders</td><td><span class="badge p2">P2</span></td></tr>
+<tr><td>D21</td><td>Reports — Monthly Summary</td><td>Reports & Export</td><td><span class="badge p3">P3</span></td></tr>
+<tr><td>D22</td><td>Reports — Export Builder</td><td>Reports & Export</td><td><span class="badge p3">P3</span></td></tr>
+<tr><td>D23</td><td>Audit Trail — Search & Browse</td><td>Audit Trail</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>D24</td><td>Audit Trail — Entry Detail</td><td>Audit Trail</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>D25</td><td>User Management — User List</td><td>User Management</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>D26</td><td>User Management — Add/Edit User</td><td>User Management</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>D27</td><td>Settings — Profile & Preferences</td><td>Settings</td><td><span class="badge p1">P1</span></td></tr>
+</table>
+</div>
+
+<h3>Mobile — 7 Screens</h3>
+<div class="card">
+<table>
+<tr><th>#</th><th>Screen</th><th>Tab</th><th>Phase</th></tr>
+<tr><td>M1</td><td>Assignment List</td><td>Assignments</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>M2</td><td>Property Detail</td><td>Assignments</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>M3</td><td>Verify — Active Construction</td><td>Assignments</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>M4</td><td>Verify — No Activity</td><td>Assignments</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>M5</td><td>Map View</td><td>Map</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>M6</td><td>Verification History</td><td>History</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>M7</td><td>Daily Summary</td><td>Summary</td><td><span class="badge p1">P1</span></td></tr>
+</table>
+</div>
+
+<div style="background:var(--teal-50);border:1px solid var(--teal-100);border-radius:8px;padding:16px;font-size:14px;">
+<strong>Total: 34 screens</strong> — 27 desktop + 7 mobile. Phase 1: 28 screens. Phase 2: 4 screens. Phase 3: 2 screens.
+</div>
+</div>
+
+<!-- SHARED COMPONENTS -->
+<div class="section">
+<h2>Shared Components</h2>
+<div class="card">
+<table>
+<tr><th>Component</th><th>Used In</th><th>Phase</th></tr>
+<tr><td>Auth / Login</td><td>Both interfaces</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>Role-based route guard</td><td>Desktop</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>Notification banner (agent failures, overdue assignments)</td><td>Desktop</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>Property card (address, LLC, status badge)</td><td>Both</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>Status badges (imported, checked, flagged, assigned, verified, reported)</td><td>Both</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>Filter bar (city, date range, status, LLC)</td><td>Desktop</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>Data table with sort/pagination</td><td>Desktop</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>Map component (Mapbox)</td><td>Both</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>Photo upload widget</td><td>Mobile</td><td><span class="badge p1">P1</span></td></tr>
+<tr><td>PDF export generator</td><td>Desktop</td><td><span class="badge p3">P3</span></td></tr>
+<tr><td>Spreadsheet export generator</td><td>Desktop</td><td><span class="badge p3">P3</span></td></tr>
+</table>
+</div>
+</div>
+
+<!-- ROLE ACCESS -->
+<div class="section">
+<h2>Navigation Visibility by Role</h2>
+<div class="card">
+<table>
+<tr><th>Nav Item</th><th><span class="role-tag role-ops">Ops Mgr</span></th><th><span class="role-tag role-admin">Sys Admin</span></th><th><span class="role-tag role-exec">Executive</span></th><th><span class="role-tag role-agent">Field Agent</span></th></tr>
+<tr><td>Ops Dashboard</td><td>✅</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Agent Health</td><td>—</td><td>✅</td><td>—</td><td>—</td></tr>
+<tr><td>Executive Dashboard</td><td>—</td><td>—</td><td>✅</td><td>—</td></tr>
+<tr><td>Data Import</td><td>✅</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Pipeline</td><td>✅</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Field Assignments</td><td>✅</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>City Management</td><td>—</td><td>✅</td><td>—</td><td>—</td></tr>
+<tr><td>Audit Trail</td><td>✅</td><td>✅</td><td>—</td><td>—</td></tr>
+<tr><td>Repeat Offenders</td><td>✅</td><td>—</td><td>✅</td><td>—</td></tr>
+<tr><td>Reports & Export</td><td>✅</td><td>—</td><td>✅</td><td>—</td></tr>
+<tr><td>User Management</td><td>✅</td><td>✅ (view)</td><td>—</td><td>—</td></tr>
+<tr><td>Settings</td><td>✅</td><td>✅</td><td>✅</td><td>—</td></tr>
+<tr><td colspan="5" style="font-style:italic;color:var(--g400);">Field Agents use the separate Mobile Web App exclusively</td></tr>
+</table>
+</div>
+</div>
+
+</div>
+<script>
+function showSection(i,tab){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+document.querySelectorAll('.section')[i].classList.add('active');
+tab.classList.add('active');
+}
+</script>
+</body>
+</html>

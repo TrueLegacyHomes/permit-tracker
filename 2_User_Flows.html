@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Permit Tracker — User Flows</title>
+<style>
+:root{--teal:#0d9488;--teal-dark:#0f766e;--teal-50:#f0fdfa;--teal-100:#ccfbf1;--g50:#f9fafb;--g100:#f3f4f6;--g200:#e5e7eb;--g300:#d1d5db;--g400:#9ca3af;--g500:#6b7280;--g600:#4b5563;--g700:#374151;--g800:#1f2937;--g900:#111827;--red:#ef4444;--green:#22c55e;--blue:#3b82f6;--yellow:#eab308;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--g50);color:var(--g800);}
+.top-bar{background:var(--teal-dark);color:#fff;padding:16px 32px;position:sticky;top:0;z-index:100;}
+.top-bar h1{font-size:18px;font-weight:700;}
+.top-bar .sub{font-size:12px;color:var(--teal-100);margin-top:2px;}
+.tabs{display:flex;background:#fff;border-bottom:2px solid var(--g200);padding:0 32px;position:sticky;top:52px;z-index:99;flex-wrap:wrap;}
+.tab{padding:12px 14px;font-size:12px;color:var(--g500);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;white-space:nowrap;}
+.tab:hover{color:var(--g700);}
+.tab.active{color:var(--teal);border-bottom-color:var(--teal);font-weight:600;}
+.container{max-width:900px;margin:0 auto;padding:32px;}
+.section{display:none;}
+.section.active{display:block;}
+h2{font-size:20px;font-weight:700;margin-bottom:8px;color:var(--g900);}
+.flow-meta{font-size:13px;color:var(--g500);margin-bottom:24px;}
+.flow-meta span{display:inline-block;background:var(--g100);padding:2px 8px;border-radius:4px;margin-right:4px;font-size:11px;}
+.step{display:flex;margin-bottom:2px;position:relative;}
+.step-num{width:36px;height:36px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;position:relative;z-index:1;}
+.step-content{flex:1;padding:8px 0 20px 16px;}
+.step-content p{font-size:14px;line-height:1.5;color:var(--g700);margin:0;}
+.step-line{position:absolute;left:17px;top:36px;bottom:0;width:2px;background:var(--g200);}
+.branch{margin:8px 0 8px 52px;display:flex;gap:12px;}
+.branch-item{flex:1;padding:10px 12px;border-radius:6px;font-size:12px;line-height:1.4;}
+.branch-yes{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;}
+.branch-no{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;}
+.branch-phase{background:#ede9fe;border:1px solid #ddd6fe;color:#5b21b6;}
+.screen-ref{display:inline-block;background:var(--teal-50);border:1px solid var(--teal-100);padding:1px 6px;border-radius:3px;font-size:11px;color:var(--teal-dark);font-weight:600;margin-left:4px;}
+</style>
+</head>
+<body>
+<div class="top-bar">
+<h1>Permit Tracker — User Flows (MVP + All Phases)</h1>
+<div class="sub">True Legacy Homes · 8 Flows · v1.0</div>
+</div>
+<div class="tabs" id="tab-bar">
+<div class="tab active" onclick="showSection(0,this)">1. Data Import</div>
+<div class="tab" onclick="showSection(1,this)">2. Pipeline Mgmt</div>
+<div class="tab" onclick="showSection(2,this)">3. Field Assignment</div>
+<div class="tab" onclick="showSection(3,this)">4. User Mgmt</div>
+<div class="tab" onclick="showSection(4,this)">5. Field Verification</div>
+<div class="tab" onclick="showSection(5,this)">6. City Onboarding</div>
+<div class="tab" onclick="showSection(6,this)">7. Agent Monitoring</div>
+<div class="tab" onclick="showSection(7,this)">8. Exec Dashboard</div>
+</div>
+<div class="container">
+
+<!-- FLOW 1 -->
+<div class="section active">
+<h2>Flow 1: Data Import & Processing</h2>
+<div class="flow-meta">User: <strong>Operations Manager</strong> · Feature Areas: <span>A</span></div>
+
+<div class="step"><div class="step-num">1</div><div class="step-content"><p>Ops Manager logs into the system <span class="screen-ref">Login</span></p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">2</div><div class="step-content"><p>Navigates to <strong>Data Import</strong> section <span class="screen-ref">D4</span></p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">3</div><div class="step-content"><p>Uploads the monthly Excel file from the title company</p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">4</div><div class="step-content"><p>System validates the file format and column mapping</p></div><div class="step-line"></div></div>
+<div class="branch"><div class="branch-item branch-yes">✅ Valid → proceeds to step 5</div><div class="branch-item branch-no">❌ Invalid format → system displays error with specifics. Ops Manager fixes and re-uploads.</div></div>
+<div class="step"><div class="step-num">5</div><div class="step-content"><p>System parses records — extracts property address, city, zip, LLC name, property details</p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">6</div><div class="step-content"><p>System deduplicates against existing properties in the database</p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">7</div><div class="step-content"><p>System displays import summary: new records added, duplicates skipped, errors flagged <span class="screen-ref">D5</span></p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">8</div><div class="step-content"><p>Ops Manager confirms import</p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">9</div><div class="step-content"><p>New properties are queued for permit checking and enter the pipeline at "Imported" stage</p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">10</div><div class="step-content"><p><em>(Phase 2)</em> Instead of steps 2-4, system automatically ingests data via API on a scheduled basis. Ops Manager receives a notification with the import summary and reviews/confirms. <span class="screen-ref">D6</span></p></div></div>
+</div>
+
+<!-- FLOW 2 -->
+<div class="section">
+<h2>Flow 2: Pipeline Management & Monitoring</h2>
+<div class="flow-meta">User: <strong>Operations Manager</strong> · Feature Areas: <span>B</span> <span>C</span> <span>F</span></div>
+
+<div class="step"><div class="step-num">1</div><div class="step-content"><p>Ops Manager navigates to <strong>Pipeline Dashboard</strong> <span class="screen-ref">D1</span></p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">2</div><div class="step-content"><p>Views pipeline overview: Imported → Permit Checked → Flagged → Assigned → Verified → Reported <span class="screen-ref">D7</span></p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">3</div><div class="step-content"><p>Filters by city, date range, or LLC name</p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">4</div><div class="step-content"><p>Clicks into a specific stage to see individual properties <span class="screen-ref">D8</span></p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">5</div><div class="step-content"><p>Views property detail: address, LLC, import date, permit check result, current status <span class="screen-ref">D9</span></p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">6</div><div class="step-content"><p>For properties stuck at "Permit Checked — Error":</p></div><div class="step-line"></div></div>
+<div class="branch"><div class="branch-item branch-yes">✅ Transient error → triggers manual re-check</div><div class="branch-item branch-no">❌ Persistent error → escalates to System Admin</div></div>
+<div class="step"><div class="step-num">7</div><div class="step-content"><p>For properties at "Reported" stage — views confirmation: city reported to, method used, date submitted</p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">8</div><div class="step-content"><p><em>(Phase 2)</em> Pipeline dashboard shows trend charts and throughput metrics over time <span class="screen-ref">D3</span></p></div></div>
+</div>
+
+<!-- FLOW 3 -->
+<div class="section">
+<h2>Flow 3: Field Assignment & Oversight</h2>
+<div class="flow-meta">User: <strong>Operations Manager</strong> · Feature Areas: <span>D</span> <span>E</span></div>
+
+<div class="step"><div class="step-num">1</div><div class="step-content"><p>Ops Manager navigates to <strong>Field Assignments</strong> <span class="screen-ref">D10</span></p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">2</div><div class="step-content"><p>Views list of flagged properties awaiting assignment</p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">3</div><div class="step-content"><p>System has auto-assigned properties to field agents based on geographic zones</p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">4</div><div class="step-content"><p>Ops Manager reviews assignments:</p></div><div class="step-line"></div></div>
+<div class="branch"><div class="branch-item branch-yes">✅ Assignments look correct → no action needed</div><div class="branch-item branch-no">❌ Imbalance or agent unavailable → manually reassigns <span class="screen-ref">D12</span></div></div>
+<div class="step"><div class="step-num">5</div><div class="step-content"><p>Monitors assignment progress: pending, in progress, completed <span class="screen-ref">D11</span></p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">6</div><div class="step-content"><p>Views completed verifications:</p></div><div class="step-line"></div></div>
+<div class="branch"><div class="branch-item branch-yes">"Active construction" → property advances to reporting stage automatically</div><div class="branch-item branch-no">"No activity" → property is marked inactive and exits the pipeline</div></div>
+<div class="step"><div class="step-num">7</div><div class="step-content"><p>If a field agent hasn't logged results within expected timeframe → Ops Manager sees overdue flag and follows up</p></div></div>
+</div>
+
+<!-- FLOW 4 -->
+<div class="section">
+<h2>Flow 4: User Management</h2>
+<div class="flow-meta">User: <strong>Operations Manager</strong> · Feature Areas: <span>J</span></div>
+
+<div class="step"><div class="step-num">1</div><div class="step-content"><p>Ops Manager navigates to <strong>User Management</strong> <span class="screen-ref">D25</span></p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">2</div><div class="step-content"><p>Views list of all active users with their roles</p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">3</div><div class="step-content"><p>To add a user: Enters name, email, selects role. If Field Agent → assigns to a geographic zone. System sends invite email. <span class="screen-ref">D26</span></p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">4</div><div class="step-content"><p>To modify a user: Changes role or geographic zone assignment. Changes take effect immediately.</p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">5</div><div class="step-content"><p>To remove a user: Deactivates the account (soft delete for audit trail). Reassigns any pending field assignments to another agent.</p></div></div>
+</div>
+
+<!-- FLOW 5 -->
+<div class="section">
+<h2>Flow 5: Field Verification</h2>
+<div class="flow-meta">User: <strong>Field Agent</strong> · Feature Areas: <span>D</span> <span>E</span></div>
+
+<div class="step"><div class="step-num">1</div><div class="step-content"><p>Field Agent opens the system on their mobile device <span class="screen-ref">M1</span></p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">2</div><div class="step-content"><p>Sees list of assigned properties sorted by proximity</p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">3</div><div class="step-content"><p>Taps <strong>Map View</strong> to see all assignments plotted geographically <span class="screen-ref">M5</span></p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">4</div><div class="step-content"><p>Drives to first property</p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">5</div><div class="step-content"><p>Observes the property from the street: <span class="screen-ref">M2</span></p></div><div class="step-line"></div></div>
+<div class="branch"><div class="branch-item branch-no">🚧 Sees workers or dumpsters → taps <strong>Active Construction</strong> <span class="screen-ref">M3</span></div><div class="branch-item branch-yes">✅ Sees no activity → taps <strong>No Activity</strong> <span class="screen-ref">M4</span></div></div>
+<div class="step"><div class="step-num">6</div><div class="step-content"><p>If marked "Active Construction": optionally takes a photo and uploads it. Adds optional notes.</p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">7</div><div class="step-content"><p>Verification is saved and synced to the system immediately. Property moves to next pipeline stage automatically.</p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">8</div><div class="step-content"><p>Field Agent proceeds to next property</p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">9</div><div class="step-content"><p>At end of day, can see summary: properties visited, results logged <span class="screen-ref">M7</span></p></div></div>
+</div>
+
+<!-- FLOW 6 -->
+<div class="section">
+<h2>Flow 6: City Onboarding</h2>
+<div class="flow-meta">User: <strong>System Admin</strong> · Feature Areas: <span>B</span> <span>F</span></div>
+
+<div class="step"><div class="step-num">1</div><div class="step-content"><p>System Admin navigates to <strong>City Management</strong> <span class="screen-ref">D13</span></p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">2</div><div class="step-content"><p>Clicks <strong>Add New City</strong> <span class="screen-ref">D14</span></p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">3</div><div class="step-content"><p>Configures the <strong>Permit Check Agent</strong>: enters city name, permit lookup URL, search method, expected response indicators <span class="screen-ref">D15</span></p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">4</div><div class="step-content"><p>Tests the agent against a known address <span class="screen-ref">D17</span></p></div><div class="step-line"></div></div>
+<div class="branch"><div class="branch-item branch-yes">✅ Test passes → agent is active</div><div class="branch-item branch-no">❌ Test fails → adjusts configuration and retests</div></div>
+<div class="step"><div class="step-num">5</div><div class="step-content"><p>Configures the <strong>Reporting Agent</strong>: selects portal or email method, enters details, configures template <span class="screen-ref">D16</span></p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">6</div><div class="step-content"><p>Tests with a dry-run submission <span class="screen-ref">D17</span></p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">7</div><div class="step-content"><p>City is now active — properties in that city will be processed automatically</p></div></div>
+</div>
+
+<!-- FLOW 7 -->
+<div class="section">
+<h2>Flow 7: Agent Monitoring & Troubleshooting</h2>
+<div class="flow-meta">User: <strong>System Admin</strong> · Feature Areas: <span>B</span> <span>F</span> <span>K</span></div>
+
+<div class="step"><div class="step-num">1</div><div class="step-content"><p>System Admin navigates to <strong>Agent Health Dashboard</strong> <span class="screen-ref">D2</span></p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">2</div><div class="step-content"><p>Views all permit-check agents and reporting agents across all active cities</p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">3</div><div class="step-content"><p>Each agent shows: status, last successful run, error count, success rate</p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">4</div><div class="step-content"><p>For a failing agent — clicks into agent detail to see error log <span class="screen-ref">D18</span></p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">5</div><div class="step-content"><p>Diagnoses the issue (city changed site, timeout, auth expired)</p></div><div class="step-line"></div></div>
+<div class="branch"><div class="branch-item branch-yes">✅ Simple fix (credential refresh, URL update) → updates config, retests, agent resumes</div><div class="branch-item branch-no">❌ Major change (city rebuilt portal) → reconfigures agent from scratch via City Onboarding flow</div></div>
+<div class="step"><div class="step-num">6</div><div class="step-content"><p>Views <strong>Audit Trail</strong> for detailed history <span class="screen-ref">D23</span></p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">7</div><div class="step-content"><p><em>(Phase 3)</em> Exports audit logs for compliance or internal review</p></div></div>
+</div>
+
+<!-- FLOW 8 -->
+<div class="section">
+<h2>Flow 8: Executive Dashboard & Reporting</h2>
+<div class="flow-meta">User: <strong>Executive</strong> · Feature Areas: <span>C</span> <span>G</span> <span>H</span> <span>I</span></div>
+
+<div class="step"><div class="step-num">1</div><div class="step-content"><p>Executive logs into the system</p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">2</div><div class="step-content"><p>Lands on <strong>Executive Dashboard</strong>: total violations, city coverage, pipeline volume, top repeat offender LLCs <span class="screen-ref">D3</span></p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">3</div><div class="step-content"><p>Clicks into <strong>Repeat Offenders</strong> to see LLC detail <span class="screen-ref">D19</span> <span class="screen-ref">D20</span></p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">4</div><div class="step-content"><p>Clicks into <strong>City Breakdown</strong> to see per-city stats</p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">5</div><div class="step-content"><p><em>(Phase 2)</em> Views trend charts: violations over time, coverage growth, LLC patterns</p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">6</div><div class="step-content"><p><em>(Phase 3)</em> Generates a monthly PDF summary report or exports data as spreadsheet <span class="screen-ref">D21</span></p></div><div class="step-line"></div></div>
+<div class="step"><div class="step-num">7</div><div class="step-content"><p>Shares reports in leadership meetings</p></div></div>
+</div>
+
+</div>
+<script>
+function showSection(i,tab){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+document.querySelectorAll('.section')[i].classList.add('active');
+tab.classList.add('active');
+}
+</script>
+</body>
+</html>
